@@ -1,0 +1,12 @@
+<div class="p-4">
+  <div class="space-y-2">
+    <button 
+      *ngFor="let option of options"
+      (click)="onOptionSelect(option.action)"
+      class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded transition-colors flex items-center gap-2"
+    >
+     
+      <span class="hover:cursor-pointer hover:text-indigo-600 space-x-2"><i class={{option.icon}}></i> {{ option.label }}</span>
+    </button>
+  </div>
+</div>

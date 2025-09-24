@@ -1,0 +1,85 @@
+<div class="relative inline-block">
+  <!-- Bell Icon -->
+  <button 
+    class="relative p-2  rounded-full hover:bg-gray-100 focus:outline-none "
+    (click)="toggleDropdown()"
+  >
+    <span class="material-icons text-gray-700 text-xl text-center">notifications</span>
+
+    <!-- Badge (Red) -->
+    <span 
+      *ngIf="totalAlerts > 0"
+      class="absolute top-1 right-1 inline-flex items-center justify-center 
+             px-1.5 py-0.5 text-[10px] font-bold text-white size-4 
+             transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full"
+    >
+      {{ totalAlerts }}
+    </span>
+  </button>
+
+  <!-- Dropdown -->
+  <div 
+    *ngIf="showDropdown"
+    class="absolute right-0 mt-2 w-96 bg-white border border-gray-200 rounded-lg shadow-lg z-50"
+  >
+    <!-- Header -->
+    <div class="px-4 py-2 border-b border-gray-200 bg-indigo-600 flex items-center justify-center">
+      <h4 class="text-sm font-semibold pt-2  text-white">Notifications</h4>
+    </div>
+
+    <div *ngIf="loading" class="p-4 text-gray-500 text-center text-sm">Loading...</div>
+
+    <div *ngIf="!loading" class="max-h-96 overflow-y-auto">
+      
+      <!-- Low Stock -->
+      <div *ngFor="let item of lowStock" class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 border-b border-gray-100">
+        <span class="material-icons text-amber-500 text-lg mt-0.5">warning</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-gray-800">Low Stock Alert</p>
+          <p class="text-xs text-gray-600">{{ item.name }} is running low {{ item.currentStock }}</p>
+        
+        </div>
+      </div>
+
+      <!-- New Users -->
+      <div *ngFor="let user of newUsers" class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 border-b border-gray-100">
+        <span class="material-icons text-blue-500 text-lg mt-0.5">person_add</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-gray-800">New User Registered</p>
+          <p class="text-xs text-gray-600">{{ user.username }} ({{ user.email }})</p>
+          <p class="text-[11px] text-gray-400 mt-1">{{ user.createdAt | date:'shortTime' }}</p>
+        </div>
+      </div>
+
+      <!-- Cancelled Orders -->
+      <div *ngFor="let order of cancelledOrders" class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 border-b border-gray-100">
+        <span class="material-icons text-red-500 text-lg mt-0.5">cancel</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-gray-800">Order Cancelled</p>
+          <p class="text-xs text-gray-600">Order #{{ order.orderNumber }} ({{ order.customerOrSupplierName }})</p>
+          <p class="text-[11px] text-gray-400 mt-1">{{ order.createdAt | date:'shortTime' }}</p>
+        </div>
+      </div>
+
+      <!-- Delivered Orders -->
+      <div *ngFor="let order of deliveredOrders" class="px-4 py-3 flex items-start gap-3 hover:bg-gray-50 border-b border-gray-100">
+        <span class="material-icons text-green-500 text-lg mt-0.5">check_circle</span>
+        <div class="flex-1">
+          <p class="text-sm font-medium text-gray-800">Order Delivered</p>
+          <p class="text-xs text-gray-600">Order #{{ order.orderNumber }} ({{ order.customerOrSupplierName }})</p>
+          <p class="text-[11px] text-gray-400 mt-1">{{ order.createdAt | date:'shortTime' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-4 py-2 text-center border-t border-gray-200">
+      <button 
+        class="text-sm font-medium text-indigo-600 hover:underline"
+        (click)="goToAllNotifications()"
+      >
+        View All Notifications
+      </button>
+    </div>
+  </div>
+</div>

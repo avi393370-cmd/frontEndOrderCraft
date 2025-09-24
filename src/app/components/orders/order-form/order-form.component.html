@@ -1,0 +1,169 @@
+<div class="max-w-6xl mx-auto p-6">
+  <h2 class="text-2xl font-semibold mb-6 text-gray-800">
+    {{ isEditMode ? 'Edit' : 'Create New' }} Order
+  </h2>
+
+  <form [formGroup]="orderForm" (ngSubmit)="onSubmit()" class="space-y-6">
+    <!-- Order Type -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <label class="block mb-2 font-medium text-gray-700">
+        Order Type <span class="text-red-500">*</span>
+      </label>
+      <select formControlName="orderType"
+              class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200"
+              (change)="onOrderTypeChange()"
+              [ngClass]="{'border-red-500': orderForm.get('orderType')?.touched && orderForm.get('orderType')?.invalid}">
+        <option [ngValue]="null" disabled>Select Order Type</option>
+        <option value="SUPPLIER">Supplier</option>
+        <option value="CUSTOMER">Customer</option>
+      </select>
+      <div *ngIf="orderForm.get('orderType')?.touched && orderForm.get('orderType')?.invalid"
+           class="text-red-600 text-sm mt-1">Order type is required.</div>
+    </div>
+
+    <!-- Supplier / Customer & Delivery -->
+    <div class="bg-white rounded-lg shadow p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Supplier -->
+      <div *ngIf="orderForm.value.orderType === 'SUPPLIER'">
+        <label class="block mb-2 font-medium text-gray-700">
+          Supplier <span class="text-red-500">*</span>
+        </label>
+        <select formControlName="supplierId"
+                class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200">
+          <option [ngValue]="null" disabled>Select a supplier</option>
+          <option *ngFor="let supplier of suppliers" [ngValue]="supplier.id">
+            {{ supplier.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Customer -->
+      <div *ngIf="orderForm.value.orderType === 'CUSTOMER'">
+        <label class="block mb-2 font-medium text-gray-700">
+          Customer <span class="text-red-500">*</span>
+        </label>
+        <select formControlName="customerId"
+                class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200">
+          <option [ngValue]="null" disabled>Select a customer</option>
+          <option *ngFor="let customer of customers" [ngValue]="customer.id">
+            {{ customer.name }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Expected Delivery -->
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">
+          Expected Delivery Date <span class="text-red-500">*</span>
+        </label>
+        <input type="date" formControlName="expectedDeliveryDate"
+               class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200"/>
+      </div>
+    </div>
+
+    <!-- Status & CreatedBy -->
+    <div class="bg-white rounded-lg shadow p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">Status</label>
+        <select formControlName="status"
+                class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200">
+          <option value="DRAFT">Draft</option>
+          <option value="PENDING">Pending</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="SHIPPED">Shipped</option>
+          <option value="DELIVERED">Delivered</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+      </div>
+      <div>
+        <label class="block mb-2 font-medium text-gray-700">Created By</label>
+        <input type="text" formControlName="createdBy" placeholder="Enter creator email"
+               class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200"/>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <label class="block mb-2 font-medium text-gray-700">Notes</label>
+      <textarea formControlName="notes" rows="3"
+                class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200"></textarea>
+    </div>
+
+    <!-- Items -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <h3 class="font-semibold mb-4 flex justify-between text-gray-800">
+        Order Items
+        <button type="button" (click)="addOrderItem()"
+                class="bg-blue-500 text-white px-3 py-1 rounded shadow hover:bg-blue-600">
+          + Add Item
+        </button>
+      </h3>
+
+      <div formArrayName="items" class="space-y-4">
+        <div *ngFor="let item of orderItems.controls; let i = index" [formGroupName]="i"
+             class="border rounded-lg p-4 grid grid-cols-1 md:grid-cols-12 gap-4 items-end bg-gray-50">
+          <div class="md:col-span-5">
+            <label class="block mb-1 font-medium">Item</label>
+            <select formControlName="inventoryItemId" (change)="onItemChange(i)"
+                    class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200">
+              <option [ngValue]="null" disabled>Select an item</option>
+              <ng-container *ngFor="let inv of filteredInventoryItems">
+                <option [ngValue]="inv.id">{{ inv.name }} ({{ inv.sku }})</option>
+              </ng-container>
+            </select>
+            <div *ngIf="orderItems.at(i).get('inventoryItemId')?.hasError('wrongType')"
+                 class="text-red-600 text-sm mt-1">
+              Item type not allowed for {{ orderForm.value.orderType }} orders.
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block mb-1 font-medium">Qty</label>
+            <input type="number" formControlName="quantity" min="1"
+                   (input)="calculateItemTotal(i)"
+                   class="w-full border rounded-lg px-3 py-2"/>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block mb-1 font-medium">Unit Price</label>
+            <input type="number" formControlName="unitPrice" step="0.01"
+                   (input)="calculateItemTotal(i)"
+                   class="w-full border rounded-lg px-3 py-2"/>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block mb-1 font-medium">Total</label>
+            <input type="number" formControlName="totalPrice" readonly
+                   class="w-full border rounded-lg px-3 py-2 bg-gray-100"/>
+          </div>
+          <div class="md:col-span-1">
+            <button type="button" (click)="removeOrderItem(i)"
+                    class="text-red-600 font-bold hover:text-red-800">X</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="bg-white rounded-lg shadow p-6 space-y-2">
+      <div class="flex justify-between text-gray-700"><span>Total Items:</span><strong>{{ orderItems.length }}</strong></div>
+      <div class="flex justify-between text-gray-700"><span>Subtotal:</span><strong>{{ getSubtotal() | currency:'INR' }}</strong></div>
+      <div class="flex justify-between text-gray-700"><span>Tax (8%):</span><strong>{{ getTax() | currency:'INR' }}</strong></div>
+      <div class="flex justify-between font-semibold text-lg text-gray-800">
+        <span>Total:</span>
+        <strong class="text-blue-600">{{ getTotalAmount() | currency:'INR' }}</strong>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-4">
+      <button type="button" (click)="goBack()"
+              class="border border-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-100">
+        Cancel
+      </button>
+      <button type="submit"
+              [disabled]="orderForm.invalid || isLoading || orderItems.length === 0"
+              class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+        {{ isLoading ? 'Saving...' : (isEditMode ? 'Update Order' : 'Create Order') }}
+      </button>
+    </div>
+  </form>
+</div>

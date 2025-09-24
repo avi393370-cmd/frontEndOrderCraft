@@ -1,0 +1,114 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
+import { roleGuard } from './guards/role.guard';
+
+export const routes: Routes = [
+  { 
+    path: 'login', 
+    loadComponent: () => import('./components/auth/login/login.component').then(m => m.LoginComponent) 
+  },
+  { 
+    path: 'register', 
+    loadComponent: () => import('./components/auth/register/register.component').then(m => m.RegisterComponent) 
+  },
+  { 
+    path: 'password-reset', 
+    loadComponent: () => import('./components/auth/password-reset/password-reset.component').then(m => m.PasswordResetComponent) 
+  },
+  {
+    path: '',
+    loadComponent: () => import('./components/layout/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
+    canActivate: [authGuard],
+    children: [
+      { 
+        path: '', 
+        redirectTo: 'dashboard', 
+        pathMatch: 'full' 
+      },
+       { 
+        path: 'dashboard', 
+        loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent),
+     
+      },
+      {
+        path:'notifications',
+        loadComponent:()=>import('./components/notifications-page/notifications-page.component').then(m=>m.NotificationsPageComponent)
+      },
+      { 
+        path: 'profile', 
+        loadComponent: () => import('./components/auth/profile/profile.component').then(m => m.ProfileComponent) 
+      },
+      { 
+        path: 'inventory', 
+        loadComponent: () => import('./components/inventory/inventory-list/inventory-list.component').then(m => m.InventoryListComponent) 
+      },
+      { 
+        path: 'inventory/add', 
+        loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
+      },
+      { 
+        path: 'inventory/edit/:id', 
+        loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
+      },
+      { 
+        path: 'orders', 
+        loadComponent: () => import('./components/orders/order-list/order-list.component').then(m => m.OrderListComponent) 
+      },
+      { 
+        path: 'orders/add', 
+        loadComponent: () => import('./components/orders/order-form/order-form.component').then(m => m.OrderFormComponent) 
+      },
+      { 
+        path: 'orders/edit/:id', 
+        loadComponent: () => import('./components/orders/order-form/order-form.component').then(m => m.OrderFormComponent) 
+      },
+      { 
+        path: 'suppliers', 
+        loadComponent: () => import('./components/suppliers/supplier-list/supplier-list.component').then(m => m.SupplierListComponent) 
+      },
+      { 
+        path: 'suppliers/add', 
+        loadComponent: () => import('./components/suppliers/supplier-form/supplier-form.component').then(m => m.SupplierFormComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['procurement_officer'] }
+      },
+      { 
+        path: 'suppliers/edit/:id', 
+        loadComponent: () => import('./components/suppliers/supplier-form/supplier-form.component').then(m => m.SupplierFormComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['procurement_officer'] }
+      },
+      { 
+        path: 'production', 
+        loadComponent: () => import('./components/production/production-schedule/production-schedule.component').then(m => m.ProductionScheduleComponent) 
+      },
+      { 
+        path: 'reports', 
+        loadComponent: () => import('./components/reports/reports.component').then(m => m.ReportsComponent) ,
+       
+      },
+      { 
+        path: 'users', 
+        loadComponent: () => import('./components/users/user-list/user-list.component').then(m => m.UserListComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] }
+      },
+      { 
+        path: 'users/add', 
+        loadComponent: () => import('./components/users/user-form/user-form.component').then(m => m.UserFormComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] }
+      },
+      { 
+        path: 'users/edit/:id', 
+        loadComponent: () => import('./components/users/user-form/user-form.component').then(m => m.UserFormComponent),
+        canActivate: [roleGuard],
+        data: { roles: ['admin'] }
+      }
+    ]
+  },
+  { 
+    path: '**', 
+    redirectTo: '' 
+  }
+];

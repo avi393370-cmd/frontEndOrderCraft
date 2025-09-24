@@ -1,0 +1,68 @@
+<div class="relative min-h-screen flex items-center justify-center p-5 ">
+
+   <div 
+    class="absolute inset-0 bg-[url('/assets/inventoryBackground.png')] bg-cover bg-center opacity-70">
+  </div>
+   <div class="relative z-10 p-8 rounded-xl w-full max-w-md mx-4">
+  <div class="w-full max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+    <!-- Header -->
+    <div class="text-center px-6 pt-8">
+      <h1 class="text-2xl font-semibold text-blue-700">Inventory Management System</h1>
+      <p class="mt-1 text-sm text-gray-600">Sign in to your account</p>
+    </div>
+
+    <!-- Form -->
+    <div class="p-6">
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5 mt-5">
+        
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-sm font-medium text-gray-700">Email </label>
+          <div class="mt-1 relative rounded-md shadow-sm">
+            <input id="email" type="email" formControlName="email"
+              placeholder="Enter your email"
+              class="block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-3 pr-10" />
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+              📧
+            </div>
+          </div>
+          <p *ngIf="email.touched && email.hasError('required')" class="mt-1 text-xs text-red-600">Email is required</p>
+          <p *ngIf="email.touched && email.hasError('email')" class="mt-1 text-xs text-red-600">Enter a valid email</p>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-sm font-medium text-gray-700">Password </label>
+          <div class="mt-1 relative rounded-md shadow-sm">
+            <input id="password" [type]="hidePassword ? 'password' : 'text'" formControlName="password"
+              placeholder="Enter your password"
+              class="block w-full rounded-md border-gray-300 focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-3 pr-10" />
+            <button type="button"
+              (click)="togglePassword()"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 hover:text-gray-700">
+              {{ hidePassword ? '👁️' : '🙈' }}
+            </button>
+          </div>
+          <p *ngIf="password.touched && password.hasError('required')" class="mt-1 text-xs text-red-600">Password is required</p>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit"
+          class="w-full h-12 rounded-md bg-blue-600 text-white font-medium flex items-center justify-center hover:bg-blue-700 transition disabled:opacity-50"
+          [disabled]="loginForm.invalid || isLoading">
+          <span *ngIf="isLoading" class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></span>
+          {{ isLoading ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </form>
+
+   
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 pb-6 text-center text-sm space-y-2">
+      <a routerLink="/password-reset" class="text-blue-600 hover:underline">Forgot your password?</a>
+      <p>Don’t have an account? <a routerLink="/register" class="text-blue-600 hover:underline">Register here</a></p>
+    </div>
+  </div>
+  </div>
+</div>
