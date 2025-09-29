@@ -2,16 +2,21 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { tap, map, switchMap } from 'rxjs/operators';
-import { Order, OrderStatus, OrderSummary } from '../models/order.model';
-
+import { Order, OrderStatus, OrderSummary, OrderTracking } from '../models/order.model';
+import { InventoryService } from './inventory.service';
+ 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
   private http = inject(HttpClient);
   private baseUrl = 'http://localhost:7000/api';
-
+ 
   private ordersSubject = new BehaviorSubject<Order[]>([]);
   public orders$ = this.ordersSubject.asObservable();
-
+    private trackingSubject = new BehaviorSubject<OrderTracking[]>([]);
+  public tracking$ = this.trackingSubject.asObservable();
+ 
+  private  inventoryService=inject(InventoryService)
+ 
   /** Load orders from backend and push into subject */
   refreshOrders(): Observable<Order[]> {
     return this.http.get<Order[]>(`${this.baseUrl}/orders`).pipe(
@@ -21,7 +26,7 @@ export class OrderService {
       })
     );
   }
-
+ 
   /** Convenience getter that also refreshes once if empty */
   getOrders(): Observable<Order[]> {
     if (this.ordersSubject.value.length === 0) {
@@ -29,12 +34,12 @@ export class OrderService {
     }
     return this.orders$;
   }
-
+ 
   /** Get a single order from subject; if missing, fetch from backend */
-  getOrder(id: string): Observable<Order | undefined> {
+  getOrder(id: number): Observable<Order | undefined> {
     const existing = this.ordersSubject.value.find((o) => o.id === id);
     if (existing) return of(existing);
-
+ 
     return this.http.get<Order>(`${this.baseUrl}/orders/${id}`).pipe(
       tap((order) => {
         console.log('[GET] /orders/:id', id, order);
@@ -49,7 +54,7 @@ export class OrderService {
       map((o) => o ?? undefined)
     );
   }
-
+ 
   /** Create on backend then push into subject */
   createOrder(order: Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'updatedAt'>): Observable<Order> {
     console.log('[POST] /orders (about to call)', order);
@@ -61,9 +66,9 @@ export class OrderService {
       })
     );
   }
-
+ 
   /** Update on backend then merge into subject */
-  updateOrder(id: string, order: Partial<Order>): Observable<Order> {
+  updateOrder(id: number, order: Partial<Order>): Observable<Order> {
     console.log('[PUT] /orders/:id (about to call)', id, order);
     return this.http.put<Order>(`${this.baseUrl}/orders/${id}`, order).pipe(
       tap((updated) => {
@@ -80,13 +85,13 @@ export class OrderService {
       })
     );
   }
-
-  
-
-  
-
+ 
+ 
+ 
+ 
+ 
   /** Delete on backend then remove from subject */
-  deleteOrder(id: string): Observable<void> {
+  deleteOrder(id: number): Observable<void> {
     console.log('[DELETE] /orders/:id (about to call)', id);
     return this.http.delete<void>(`${this.baseUrl}/orders/${id}`).pipe(
       tap(() => {
@@ -96,7 +101,7 @@ export class OrderService {
       })
     );
   }
-
+ 
   /** Summary computed from latest backend data */
   getOrderSummary(): Observable<OrderSummary> {
     return this.refreshOrders().pipe(
@@ -114,4 +119,92 @@ export class OrderService {
       })
     );
   }
+ 
+   addTrackingEntry(orderId:string, status: OrderStatus, description: string, updatedBy: string, location?: string): void {
+    const tracking: OrderTracking = {
+      orderId,
+      status,
+      timestamp: new Date(),
+      description,
+      location,
+      updatedBy
+    };
+   
+    const currentTracking = this.trackingSubject.value;
+    this.trackingSubject.next([...currentTracking, tracking]);
+  }
+ 
+  getOrderTracking(orderId: string): Observable<OrderTracking[]> {
+    return new Observable(observer => {
+      const tracking = this.trackingSubject.value.filter(t => t.orderId === orderId);
+      observer.next(tracking.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime()));
+      observer.complete();
+    });
+  }
+ 
+   private handleInventoryUpdate(order: Order, oldStatus: OrderStatus, newStatus: OrderStatus): void {
+    // Handle customer orders (sales) - reduce inventory when delivered
+    if (order.orderType.toString() === 'customer' && newStatus === OrderStatus.DELIVERED && oldStatus !== OrderStatus.DELIVERED) {
+      order.items.forEach(item => {
+        this.inventoryService.updateInventoryQuantity(
+          item.inventoryItemId,
+          -item.quantity,
+          `Sold via order ${order.orderNumber}`
+        ).subscribe();
+      });
+    }
+   
+    // Handle supplier orders (purchases) - increase inventory when delivered
+    if (order.orderType.toString() === 'supplier' && newStatus === OrderStatus.DELIVERED && oldStatus !== OrderStatus.DELIVERED) {
+      order.items.forEach(item => {
+        this.inventoryService.updateInventoryQuantity(
+          item.inventoryItemId,
+          item.quantity,
+          `Received via order ${order.orderNumber}`
+        ).subscribe();
+      });
+    }
+  }
+ 
+  processReturn(orderId: number, returnItems: any[], returnReason: string): Observable<Order> {
+    return new Observable(observer => {
+      const currentOrders = this.ordersSubject.value;
+      const orderIndex = currentOrders.findIndex(o => o.id === orderId);
+     
+      if (orderIndex >= 0) {
+        const order = currentOrders[orderIndex];
+       
+        // Update inventory for returned items
+        returnItems.forEach(returnItem => {
+          this.inventoryService.updateInventoryQuantity(
+            returnItem.inventoryItemId,
+            returnItem.returnQuantity,
+            `Returned from order ${order.orderNumber}`
+          ).subscribe();
+        });
+       
+        // Update order status
+        const hasFullReturn = returnItems.every(returnItem => {
+          const originalItem = order.items.find(i => i.inventoryItemId === returnItem.inventoryItemId);
+          return originalItem && returnItem.returnQuantity >= originalItem.quantity;
+        });
+       
+        const updatedOrder = {
+          ...order,
+          status: hasFullReturn ? OrderStatus.RETURNED : OrderStatus.PARTIALLY_RETURNED,
+          updatedAt: new Date()
+        };
+       
+        currentOrders[orderIndex] = updatedOrder;
+        this.ordersSubject.next([...currentOrders]);
+        observer.next(updatedOrder);
+      } else {
+        observer.error({ message: 'Order not found' });
+      }
+      observer.complete();
+    });
+  }
+ 
 }
+ 
+ 

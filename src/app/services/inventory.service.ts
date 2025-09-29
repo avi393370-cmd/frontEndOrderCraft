@@ -173,4 +173,37 @@ export class InventoryService {
       ))
     );
   }
+
+
+  updateInventoryQuantity(itemId: number, quantityChange: number, reason: string): Observable<InventoryItem> {
+    return new Observable(observer => {
+      const currentItems = this.inventorySubject.value;
+      const index = currentItems.findIndex(i => i.id === itemId);
+      
+      if (index >= 0) {
+        const updatedItem = { 
+          ...currentItems[index], 
+          quantity: Math.max(0, currentItems[index].quantity + quantityChange),
+          lastStockUpdate: new Date(),
+          updatedAt: new Date()
+        };
+        
+        // Update status based on new quantity
+        if (updatedItem.quantity === 0) {
+          updatedItem.status = InventoryStatus.OUT_OF_STOCK;
+        } else if (updatedItem.quantity <= updatedItem.minThreshold) {
+          updatedItem.status = InventoryStatus.LOW_STOCK;
+        } else {
+          updatedItem.status = InventoryStatus.IN_STOCK;
+        }
+        
+        currentItems[index] = updatedItem;
+        this.inventorySubject.next([...currentItems]);
+        observer.next(updatedItem);
+      } else {
+        observer.error({ message: 'Item not found' });
+      }
+      observer.complete();
+    });
+  }
 }
