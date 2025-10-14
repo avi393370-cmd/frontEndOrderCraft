@@ -21,40 +21,75 @@ export class LoginComponent {
     private router: Router
   ) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      username: ['', [Validators.required]],
       password: ['', [Validators.required]]
     });
   }
 
-  get email() { return this.loginForm.get('email')!; }
+  get username() { return this.loginForm.get('username')!; }
   get password() { return this.loginForm.get('password')!; }
 
   togglePassword(): void {
     this.hidePassword = !this.hidePassword;
   }
-
-  async onSubmit(): Promise<void> {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-    this.isLoading = true;
-    this.authService.login(this.loginForm.value).subscribe({
-      next: (res) => {
-        this.isLoading = false;
-        const role=res?.user.role.toLowerCase();
-        if(role==='admin'){
-          this.router.navigate(['/users'])
-        }
-        else{
-          this.router.navigate(['/dashboard']);
-        }
-        
-      },
-      error: () => {
-        this.isLoading = false;
-        alert('Login failed');
+onSubmit(): void {
+  if (this.loginForm.invalid) {
+    this.loginForm.markAllAsTouched();
+    return;
+  }
+  
+  this.isLoading = true;
+  this.authService.login(this.loginForm.value).subscribe({
+    next: (res) => {
+      this.isLoading = false;
+      console.log('Login response:', res);
+      
+      // Use AuthService role checking methods
+      if (this.authService.isAdmin()) {
+        this.router.navigate(['/users']);
+      } else {
+        this.router.navigate(['/dashboard']);
       }
-    });
+    },
+    error: (error) => {
+      this.isLoading = false;
+      console.error('Login error:', error);
+      alert('Login failed. Please check your credentials.');
+    }
+  });
+}
+
+  private navigateByRole(roleName: string): void {
+    const normalizedRole = roleName.toLowerCase();
+    
+    switch (normalizedRole) {
+      case 'role_admin':
+      case 'admin':
+        this.router.navigate(['/users']);
+        break;
+      case 'role_user':
+      case 'user':
+        this.router.navigate(['/dashboard']);
+        break;
+      case 'role_moderator':
+      case 'moderator':
+        this.router.navigate(['/moderator']);
+        break;
+      default:
+        console.warn(`Unknown role: ${roleName}, navigating to default dashboard`);
+        this.router.navigate(['/dashboard']);
+        break;
+    }
+  }
+
+  // Alternative approach using AuthService methods
+  private navigateUsingAuthService(): void {
+    if (this.authService.isAdmin()) {
+      this.router.navigate(['/users']);
+    } else if (this.authService.isUser()) {
+      this.router.navigate(['/dashboard']);
+    } else {
+      this.router.navigate(['/dashboard']);
+    }
   }
 }

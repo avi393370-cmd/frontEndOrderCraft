@@ -1,54 +1,56 @@
+// models/user.model.ts
 export interface User {
-  id: string;
+  user_id: number;
+  username: string;
   email: string;
-  name: string;
-  role: UserRole;
-  status: UserStatus;
-  createdAt: Date;
-  lastLogin?: Date;
-  phoneNumber?: string;
-  address?: string;
+  isActive: boolean;
+  phoneno: number;
+  last_login: string;
+  role: Role; // Changed from roles[] to single Role object
+  address?: Address;
+  failedAttempts?: number;
+  otp?: string;
+  otpGeneratedAt?: string;
+  accountLockedUntil?: string;
 }
 
-export enum UserRole {
-  ADMIN = 'admin',
-  INVENTORY_MANAGER = 'inventory_manager',
-  PROCUREMENT_OFFICER = 'procurement_officer',
-  PRODUCTION_MANAGER = 'production_manager',
-  ACCOUNTS_MANAGER = 'accounts_manager'
+export interface Role {
+  role_id: number;
+  roleName: string; // This will be like "ROLE_ADMIN", "ROLE_USER", etc.
 }
 
-export enum UserStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  LOCKED = 'locked',
-  PENDING = 'pending'
+export interface Address {
+  addressId: number;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
 }
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface RegisterRequest {
-  email: string;
-  password: string;
-  name: string;
-  role: UserRole;
-  phoneNumber?: string;
-  address?: string;
+export interface JwtPayload {
+  userId: number;
+  roles: string[]; // JWT still contains roles array, but we'll map it to Role object
+  sub: string;
+  iat: number;
+  exp: number;
 }
 
 export interface AuthResponse {
   user: User;
   token: string;
-  expiresIn: number;
+  type: string;
 }
 
-export interface JwtPayload {
-  sub: string;
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  username: string;
   email: string;
-  role: string;
-  iat: number;
-  exp: number;
+  password: string;
+  phoneno: number;
+  address?: Address;
 }

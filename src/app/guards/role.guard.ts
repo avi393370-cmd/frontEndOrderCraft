@@ -7,6 +7,11 @@ export const roleGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
+  // Check if user is authenticated first
+  if (!auth.isAuthenticated()) {
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  }
+
   const currentUser = auth.getCurrentUser();
 
   // Not logged in → send to login and remember where to come back
@@ -17,8 +22,23 @@ export const roleGuard: CanActivateFn = (route, state) => {
   const requiredRoles = route.data?.['roles'] as string[] | undefined;
 
   // Logged in but missing role → send to dashboard
-  if (requiredRoles?.length && !requiredRoles.includes(currentUser.role.toLowerCase())) {
-    return router.createUrlTree(['/dashboard']);
+  if (requiredRoles?.length) {
+    const userRole = currentUser.role?.roleName;
+    
+    if (!userRole) {
+      console.warn('User has no role assigned');
+      return router.createUrlTree(['/dashboard']);
+    }
+
+    // Check if user has any of the required roles
+    const hasRequiredRole = requiredRoles.some(requiredRole => 
+      userRole.toLowerCase() === requiredRole.toLowerCase()
+    );
+
+    if (!hasRequiredRole) {
+      console.warn(`Access denied. Required: ${requiredRoles.join(', ')}, User has: ${userRole}`);
+      return router.createUrlTree(['/dashboard']);
+    }
   }
 
   // All good

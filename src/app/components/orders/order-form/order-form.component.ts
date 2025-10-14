@@ -21,8 +21,7 @@ export class OrderFormComponent implements OnInit {
   orderForm: FormGroup;
   isEditMode = false;
   isLoading = false;
-  orderId: string | null = null;
-
+  orderId: number | null = null;
   suppliers: Supplier[] = [];
   customers: any[] = [];
   inventoryItems: InventoryItem[] = [];
@@ -81,8 +80,10 @@ export class OrderFormComponent implements OnInit {
       this.orderItems.controls.forEach((g, idx) => this.ensureRowMatchesType(idx, true));
     });
 
-    this.orderId = this.route.snapshot.paramMap.get('id');
-
+    
+    const id = this.route.snapshot.paramMap.get('id');
+    this.orderId=Number(id)
+     
     if (this.orderId) {
       this.isEditMode = true;
       setTimeout(() => this.loadOrder(), 300);
@@ -177,7 +178,7 @@ export class OrderFormComponent implements OnInit {
 
   private loadOrder(): void {
     if (!this.orderId) return;
-
+    
     this.orderService.getOrder(this.orderId).subscribe({
       next: (order) => {
         if (!order) return;
