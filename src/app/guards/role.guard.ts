@@ -21,13 +21,13 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
   const requiredRoles = route.data?.['roles'] as string[] | undefined;
 
-  // Logged in but missing role → send to dashboard
+  // Logged in but missing role → send to login (instead of dashboard)
   if (requiredRoles?.length) {
-    const userRole = currentUser.role?.roleName;
+    const userRole = currentUser.role?.roleName.toLowerCase().replace("role_","");
     
     if (!userRole) {
       console.warn('User has no role assigned');
-      return router.createUrlTree(['/dashboard']);
+      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url, error: 'no_role' } });
     }
 
     // Check if user has any of the required roles
@@ -37,7 +37,7 @@ export const roleGuard: CanActivateFn = (route, state) => {
 
     if (!hasRequiredRole) {
       console.warn(`Access denied. Required: ${requiredRoles.join(', ')}, User has: ${userRole}`);
-      return router.createUrlTree(['/dashboard']);
+      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url, error: 'insufficient_permissions' } });
     }
   }
 

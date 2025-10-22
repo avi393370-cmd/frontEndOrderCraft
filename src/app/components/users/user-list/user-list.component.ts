@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
 import { UserService } from '../../../services/user.service';
 import { User } from '../../../models/user.model';
 
@@ -15,7 +16,8 @@ import { User } from '../../../models/user.model';
     FormsModule,
     RouterModule,
     MatIconModule,
-    MatSnackBarModule
+    MatSnackBarModule,
+    MatTooltip
   ],
   template: `
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -64,8 +66,8 @@ import { User } from '../../../models/user.model';
             <mat-icon class="text-3xl">schedule</mat-icon>
           </div>
           <div>
-            <h3 class="text-3xl font-bold text-gray-800">{{getPendingUsersCount()}}</h3>
-            <p class="text-gray-600 font-medium">Pending Approval</p>
+            <h3 class="text-3xl font-bold text-gray-800">{{getLockedUsersCount()}}</h3>
+            <p class="text-gray-600 font-medium">Locked Accounts</p>
           </div>
         </div>
       </div>
@@ -76,7 +78,7 @@ import { User } from '../../../models/user.model';
           <!-- Search -->
           <div class="relative">
             <input type="text" [(ngModel)]="searchTerm" (input)="applyFilter()"
-                   placeholder="Search by name or email"
+                   placeholder="Search by username or email"
                    class="w-full border rounded-lg px-4 py-3 pl-10 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             <mat-icon class="absolute left-3 top-3.5 text-gray-400">search</mat-icon>
           </div>
@@ -85,10 +87,11 @@ import { User } from '../../../models/user.model';
           <select [(ngModel)]="selectedRole" (change)="applyFilter()"
                   class="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none">
             <option value="">All Roles</option>
-            <option value="admin">Administrator</option>
-            <option value="inventory_manager">Inventory Manager</option>
-            <option value="procurement_officer">Procurement Officer</option>
-            <option value="production_manager">Production Manager</option>
+            <option value="ROLE_ADMIN">Administrator</option>
+            <option value="ROLE_USER">User</option>
+            <option value="ROLE_INVENTORY_MANAGER">Inventory Manager</option>
+            <option value="ROLE_PROCUREMENT_OFFICER">Procurement Officer</option>
+            <option value="ROLE_PRODUCTION_MANAGER">Production Manager</option>
           </select>
 
           <!-- Status -->
@@ -98,7 +101,6 @@ import { User } from '../../../models/user.model';
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
             <option value="locked">Locked</option>
-            <option value="pending">Pending</option>
           </select>
 
           <!-- Clear -->
@@ -122,8 +124,8 @@ import { User } from '../../../models/user.model';
                 <th class="px-6 py-3">User</th>
                 <th class="px-6 py-3">Role</th>
                 <th class="px-6 py-3">Status</th>
+                <th class="px-6 py-3">Phone</th>
                 <th class="px-6 py-3">Last Login</th>
-                <th class="px-6 py-3">Created</th>
                 <th class="px-6 py-3">Actions</th>
               </tr>
             </thead>
@@ -135,68 +137,76 @@ import { User } from '../../../models/user.model';
                     <mat-icon class="text-gray-500">account_circle</mat-icon>
                   </div>
                   <div>
-                    <div class="font-medium text-gray-800">{{user.name}}</div>
+                    <div class="font-medium text-gray-800">{{user.username}}</div>
                     <div class="text-gray-500 text-xs">{{user.email}}</div>
                   </div>
                 </td>
 
                 <!-- Role -->
-                <td class="px-6 py-3">{{getRoleDisplayName(user.role)}}</td>
+                <td class="px-6 py-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    {{getRoleDisplayName(user.role.roleName.toString())}}
+                  </span>
+                </td>
 
                 <!-- Status -->
                 <td class="px-6 py-3">
                   <span class="px-3 py-1 rounded-full text-xs font-medium"
-                        [class]="
-                          user.status.toLowerCase() === 'active'   ? 'status-active'   :
-                          user.status.toLowerCase() === 'inactive' ? 'status-inactive' :
-                          user.status.toLowerCase() === 'locked'   ? 'status-locked'   :
-                          'status-pending'
-                        ">
-                    {{getStatusDisplayName(user.status)}}
+                        [class]="getStatusClass(user.isActive, user.accountLockedUntil)">
+                    {{getStatusDisplayName(user.isActive, user.accountLockedUntil)}}
                   </span>
+                </td>
+
+                <!-- Phone -->
+                <td class="px-6 py-3">
+                  {{user.phoneno || 'Not set'}}
                 </td>
 
                 <!-- Last Login -->
                 <td class="px-6 py-3">
-                  <ng-container *ngIf="user.lastLogin; else noLogin">
-                    {{user.lastLogin | date:'medium'}}
+                  <ng-container *ngIf="user.last_login; else noLogin">
+                    {{user.last_login | date:'medium'}}
                   </ng-container>
                   <ng-template #noLogin><span class="text-gray-500">Never</span></ng-template>
                 </td>
 
-                <!-- Created -->
-                <td class="px-6 py-3">{{user.createdAt | date:'mediumDate'}}</td>
-
                 <!-- Actions -->
                 <td class="px-6 py-3 flex items-center gap-2">
                   <!-- Edit -->
-                  <button class="text-blue-600 hover:text-blue-800 hover:cursor-pointer" [routerLink]="['/users/edit', user.id]">
+                  <button class="text-blue-600 hover:text-blue-800 hover:cursor-pointer" 
+                          [routerLink]="['/users/edit', user.user_id]">
                     <mat-icon>edit</mat-icon>
                   </button>
 
-                  <!-- Verify -->
-                  <button *ngIf="user.status.toLowerCase() === 'pending'" 
-                          class="text-yellow-600 hover:text-yellow-800 hover:cursor-pointer" 
-                          (click)="verifyUser(user.id)">
-                    <mat-icon>verified</mat-icon>
+                  <!-- Verify/Activate -->
+                  <button *ngIf="!user.approved" 
+                          class="text-green-600 hover:text-green-800 hover:cursor-pointer" 
+                          (click)="verifyUser(user.user_id.toString())"
+                          [matTooltip]="'Activate User'">
+                    <mat-icon>check_circle</mat-icon>
                   </button>
 
+
                   <!-- Lock -->
-                  <button *ngIf="user.status.toLowerCase() === 'active'" 
+                  <button *ngIf="user.isActive && !user.accountLockedUntil" 
                           class="text-indigo-600 hover:text-indigo-800 hover:cursor-pointer" 
-                          (click)="lockUser(user.id)">
+                          (click)="lockUser(user.user_id.toString())"
+                          [matTooltip]="'Lock Account'">
                     <mat-icon>lock</mat-icon>
                   </button>
 
                   <!-- Unlock -->
-                  <button *ngIf="user.status.toLowerCase() === 'locked'" 
+                  <button *ngIf="!user.isActive && user.approved" 
                           class="text-indigo-600 hover:text-indigo-800 hover:cursor-pointer" 
-                          (click)="unlockUser(user.id)">
+                          (click)="unlockUser(user.user_id.toString())"
+                          [matTooltip]="'Unlock Account'">
                     <mat-icon>lock_open</mat-icon>
                   </button>
 
                   <!-- Delete -->
-                  <button class="text-red-600 hover:text-red-800 hover:cursor-pointer" (click)="deleteUser(user)">
+                  <button class="text-red-600 hover:text-red-800 hover:cursor-pointer" 
+                          (click)="deleteUser(user)"
+                          [matTooltip]="'Delete User'">
                     <mat-icon>delete</mat-icon>
                   </button>
                 </td>
@@ -211,7 +221,6 @@ import { User } from '../../../models/user.model';
     .status-active { background: rgba(76,175,80,0.1); color:#4caf50; }
     .status-inactive { background: rgba(158,158,158,0.1); color:#9e9e9e; }
     .status-locked { background: rgba(244,67,54,0.1); color:#f44336; }
-    .status-pending { background: rgba(255,152,0,0.1); color:#ff9800; }
   `]
 })
 export class UserListComponent implements OnInit {
@@ -231,18 +240,22 @@ export class UserListComponent implements OnInit {
     this.userService.getUsers().subscribe({
       next: (data) => {
         this.users = data;
+        console.log(data)
         this.filteredUsers = data;
       },
-      error: (err) => console.error(err)
+      error: (err) => {
+        console.error('Error loading users:', err);
+        this.snackBar.open('Failed to load users', 'Close', { duration: 3000 });
+      }
     });
   }
 
   applyFilter(): void {
     const q = this.searchTerm.trim().toLowerCase();
     this.filteredUsers = this.users.filter(user =>
-      (!q || user.name.toLowerCase().includes(q) || user.email.toLowerCase().includes(q)) &&
-      (!this.selectedRole || user.role.toLowerCase() === this.selectedRole) &&
-      (!this.selectedStatus || user.status.toLowerCase() === this.selectedStatus)
+      (!q || user.username.toLowerCase().includes(q) || user.email.toLowerCase().includes(q)) &&
+      (!this.selectedRole || user.role?.roleName=== this.selectedRole.replace("ROLE_","")) &&
+      (!this.selectedStatus || this.getStatusValue(user) === this.selectedStatus)
     );
   }
 
@@ -256,12 +269,14 @@ export class UserListComponent implements OnInit {
   verifyUser(id: string): void {
     this.userService.verifyUser(id).subscribe({
       next: () => {
-        this.snackBar.open('User verified successfully', 'Close', { duration: 3000 });
+        this.snackBar.open('User activated successfully', 'Close', { duration: 3000 });
         this.loadUsers();
       },
-      error: () => this.snackBar.open('Error verifying user', 'Close', { duration: 3000 })
+      error: () => this.snackBar.open('Error activating user', 'Close', { duration: 3000 })
     });
   }
+
+
 
   lockUser(id: string): void {
     this.userService.lockUser(id).subscribe({
@@ -284,8 +299,8 @@ export class UserListComponent implements OnInit {
   }
 
   deleteUser(user: User): void {
-    if (confirm(`Are you sure you want to delete ${user.name}?`)) {
-      this.userService.deleteUser(user.id).subscribe({
+    if (confirm(`Are you sure you want to delete ${user.username}?`)) {
+      this.userService.deleteUser(user.user_id.toString()).subscribe({
         next: () => {
           this.snackBar.open('User deleted successfully', 'Close', { duration: 3000 });
           this.loadUsers();
@@ -296,34 +311,46 @@ export class UserListComponent implements OnInit {
   }
 
   getActiveUsersCount(): number {
-    return this.users.filter(u => u.status.toLowerCase() === 'active').length;
+    return this.users.filter(u => u.isActive && !u.accountLockedUntil).length;
   }
 
   getAdminUsersCount(): number {
-    return this.users.filter(u => u.role.toLowerCase() === 'admin').length;
+    return this.users.filter(u => u.role?.roleName === 'ROLE_ADMIN').length;
   }
 
-  getPendingUsersCount(): number {
-    return this.users.filter(u => u.status.toLowerCase() === 'pending').length;
+  getLockedUsersCount(): number {
+    return this.users.filter(u => u.accountLockedUntil).length;
   }
 
-  getRoleDisplayName(role: string): string {
+  getRoleDisplayName(roleName: string): string {
     const roleMap: Record<string, string> = {
-      ADMIN: 'Administrator',
-      INVENTORY_MANAGER: 'Inventory Manager',
-      PROCUREMENT_OFFICER: 'Procurement Officer',
-      PRODUCTION_MANAGER: 'Production Manager'
+      'ROLE_ADMIN': 'Administrator',
+      'ROLE_USER': 'User',
+      'ROLE_INVENTORY_MANAGER': 'Inventory Manager',
+      'ROLE_PROCUREMENT_OFFICER': 'Procurement Officer',
+      'ROLE_PRODUCTION_MANAGER': 'Production Manager'
     };
-    return roleMap[role.toUpperCase()] || role;
+    return roleMap[roleName] || roleName;
   }
 
-  getStatusDisplayName(status: string): string {
-    const statusMap: Record<string, string> = {
-      ACTIVE: 'Active',
-      INACTIVE: 'Inactive',
-      LOCKED: 'Locked',
-      PENDING: 'Pending'
-    };
-    return statusMap[status.toUpperCase()] || status;
+  getStatusDisplayName(isActive: boolean, accountLockedUntil: string | undefined): string {
+    if (accountLockedUntil) {
+      return 'Locked';
+    }
+    return isActive ? 'Active' : 'Inactive';
+  }
+
+  getStatusClass(isActive: boolean, accountLockedUntil: string | undefined): string {
+    if (accountLockedUntil) {
+      return 'status-locked';
+    }
+    return isActive ? 'status-active' : 'status-inactive';
+  }
+
+  private getStatusValue(user: User): string {
+    if (user.accountLockedUntil) {
+      return 'locked';
+    }
+    return user.isActive ? 'active' : 'inactive';
   }
 }

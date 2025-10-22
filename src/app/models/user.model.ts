@@ -4,6 +4,7 @@ export interface User {
   username: string;
   email: string;
   isActive: boolean;
+  approved:boolean;
   phoneno: number;
   last_login: string;
   role: Role; // Changed from roles[] to single Role object

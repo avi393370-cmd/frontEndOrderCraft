@@ -33,11 +33,11 @@ export class ProfileComponent implements OnInit {
       this.currentUser = user;
       if (user) {
         this.profileForm.patchValue({
-          name: user.name,
+          name: user.username,
           email: user.email,
-          phoneNumber: user.phoneNumber || '',
+          phoneNumber: user.phoneno|| '',
           address: user.address || '',
-          role: this.getRoleDisplayName(user.role)
+          role: this.getRoleDisplayName(user.role.roleName)
         });
       }
     });
@@ -59,7 +59,7 @@ export class ProfileComponent implements OnInit {
 
     };
 
-    this.authService.updateProfile(this.currentUser.id, updateData).subscribe({
+    this.authService.updateProfile(this.currentUser.user_id, updateData).subscribe({
       next: () => {
         this.isLoading = false;
         alert('Profile updated successfully!');

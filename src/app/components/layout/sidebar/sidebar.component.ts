@@ -112,8 +112,8 @@ import { Observable } from 'rxjs';
         <div class="flex items-center gap-3 mb-3" *ngIf="(currentUser$ | async) as currentUser">
           <mat-icon class="text-3xl text-white/70">account_circle</mat-icon>
           <div>
-            <p class="text-sm font-medium">{{ currentUser?.name }}</p>
-            <p class="text-xs text-white/60">{{ getRoleDisplayName(currentUser?.role) }}</p>
+            <p class="text-sm font-medium">{{ currentUser?.username }}</p>
+            <p class="text-xs text-white/60">{{ getRoleDisplayName(currentUser?.role?.roleName) }}</p>
           </div>
         </div>
         <button
@@ -155,32 +155,32 @@ export class SidebarComponent {
   // ----- Role helpers -----
   isAdmin(user: User | null): boolean {
    
-    return user?.role.toLowerCase() === 'admin';
+    return user?.role.roleName.toLowerCase().replace('role_','') === 'admin';
   }
 
  canAccessDashboard(user: User | null): boolean {
-    return user?.role.toLowerCase() !== 'admin'
+    return user?.role.roleName.toLowerCase().replace('role_','') !== 'admin'
 }
 
   canAccessInventory(user: User | null): boolean {
-    return user?.role.toLowerCase() === 'inventory_manager' 
+    return user?.role.roleName.toLowerCase().replace('role_','') === 'inventory_manager' 
   }
 
   canAccessOrders(user: User | null): boolean {
-    return user?.role.toLowerCase() === 'procurement_officer' 
+    return user?.role.roleName.toLowerCase().replace('role_','') === 'procurement_officer' 
   }
 
   canAccessSuppliers(user: User | null): boolean {
-    return user?.role.toLowerCase() === 'procurement_officer' 
+    return user?.role.roleName.toLowerCase().replace('role_','') === 'procurement_officer' 
   }
 
   canAccessProduction(user: User | null): boolean {
-    return user?.role.toLowerCase() === 'production_manager'
+    return user?.role.roleName.toLowerCase().replace('role_','') === 'production_manager'
   }
 
   canAccessReports(user: User | null): boolean {
     // Reports accessible by inventory managers, procurement officers, production managers, accounts managers, and admins
-    const userRole=user?.role.toLowerCase()
+    const userRole=user?.role.roleName.toLowerCase().replace('role_','')
     return (
 
       userRole === 'inventory_manager' ||
@@ -191,7 +191,7 @@ export class SidebarComponent {
   }
 
   getRoleDisplayName(role: string | undefined): string {
-    if (!role?.toLowerCase()) return '';
+    if (!role?.toLowerCase().replace('role_','')) return '';
     const roleMap: Record<string, string> = {
       admin: 'Administrator',
       inventory_manager: 'Inventory Manager',

@@ -35,19 +35,19 @@ export class UserService {
   }
 
   verifyUser(id: string): Observable<any> {
-    return this.http.post(`${this.baseUrl}/api/admin/users/${id}/approve`, {});
+    return this.http.put(`${this.baseUrl}/api/admin/approve/${id}`, {});
   }
 
   lockUser(id: string): Observable<any> {
-    return this.http.post(`${this.baseUrl}/api/admin/users/${id}/lock`, {});
+    return this.http.put(`${this.baseUrl}/api/admin/lock/${id}`, {});
   }
 
   unlockUser(id: string): Observable<any> {
-    return this.http.post(`${this.baseUrl}/api/admin/users/${id}/unlock`, {});
+    return this.http.put(`${this.baseUrl}/api/admin/unlock/${id}`, {});
   }
 
   deleteUser(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/api/admin/users/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/api/admin/user/${id}`);
   }
 
   // New methods for role management
@@ -72,13 +72,6 @@ export class UserService {
     });
   }
 
-  getAdmins(): Observable<User[]> {
-    return this.getUsersByRole('ROLE_ADMIN');
-  }
-
-  getRegularUsers(): Observable<User[]> {
-    return this.getUsersByRole('ROLE_USER');
-  }
 
   // Method to check if user has specific role
   hasRole(user: User, roleName: string): boolean {

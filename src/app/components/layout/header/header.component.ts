@@ -50,9 +50,9 @@ import { NotificationComponent } from '../../notification/notification.component
                 (click)="$event.stopPropagation()"
               >
                 <div class="border-b border-gray-200 px-4 py-3">
-                  <strong class="block text-sm text-gray-800">{{ currentUser?.name }}</strong>
+                  <strong class="block text-sm text-gray-800">{{ currentUser?.username }}</strong>
                   <small class="block text-xs text-gray-600">{{ currentUser?.email }}</small>
-                  <small class="block text-xs font-medium text-blue-700">{{ getRoleDisplayName(currentUser?.role) }}</small>
+                  <small class="block text-xs font-medium text-blue-700">{{ getRoleDisplayName(currentUser?.role?.roleName) }}</small>
                 </div>
 
                 <button

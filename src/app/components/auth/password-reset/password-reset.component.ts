@@ -11,12 +11,17 @@ import { AuthService } from '../../../services/auth.service';
   templateUrl: './password-reset.component.html'
 })
 export class PasswordResetComponent {
-  step = 1; // 1 = email, 2 = OTP + new password, 3 = success
+  step = 1; // 1 = email, 2 = email + OTP, 3 = email + new password, 4 = success
   emailForm: FormGroup;
-  resetForm: FormGroup;
+  otpForm: FormGroup;
+  passwordForm: FormGroup;
   isLoading = false;
   hidePassword = true;
   hideConfirmPassword = true;
+  errorMessage = '';
+  successMessage = '';
+  otpResendEnabled = false;
+  otpResendTimer = 30;
 
   constructor(
     private fb: FormBuilder,
@@ -27,8 +32,11 @@ export class PasswordResetComponent {
       email: ['', [Validators.required, Validators.email]]
     });
 
-    this.resetForm = this.fb.group({
-      otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    this.otpForm = this.fb.group({
+      otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]]
+    });
+
+    this.passwordForm = this.fb.group({
       newPassword: ['', [
         Validators.required, 
         Validators.minLength(8),
@@ -38,46 +46,106 @@ export class PasswordResetComponent {
     }, { validators: this.passwordMatchValidator });
   }
 
+  // Step 1: Send OTP to email
   sendOTP(): void {
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
       return;
     }
+    
     this.isLoading = true;
+    this.errorMessage = '';
     const email = this.emailForm.get('email')?.value;
 
     this.authService.initiatePasswordReset(email).subscribe({
       next: () => {
         this.isLoading = false;
         this.step = 2;
+        this.startOtpResendTimer();
       },
-      error: () => {
+      error: (error) => {
         this.isLoading = false;
-        alert('Failed to send OTP');
+        this.errorMessage = error.message || 'Failed to send OTP. Please try again.';
       }
     });
   }
 
-  resetPassword(): void {
-    if (this.resetForm.invalid) {
-      this.resetForm.markAllAsTouched();
+  // Step 2: Verify OTP
+  verifyOTP(): void {
+    if (this.otpForm.invalid) {
+      this.otpForm.markAllAsTouched();
       return;
     }
+    
     this.isLoading = true;
+    this.errorMessage = '';
     const email = this.emailForm.get('email')?.value;
-    const otp = this.resetForm.get('otp')?.value;
-    const newPassword = this.resetForm.get('newPassword')?.value;
+    const otp = this.otpForm.get('otp')?.value;
 
-    this.authService.verifyOTPAndResetPassword(email, otp, newPassword).subscribe({
+    this.authService.verifyOtp(email, otp).subscribe({
       next: () => {
         this.isLoading = false;
         this.step = 3;
       },
-      error: () => {
+      error: (error) => {
         this.isLoading = false;
-        alert('Failed to reset password');
+        this.errorMessage = error.message || 'Invalid OTP. Please try again.';
       }
     });
+  }
+
+  // Step 3: Reset Password
+  resetPassword(): void {
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    
+    this.isLoading = true;
+    this.errorMessage = '';
+    const email = this.emailForm.get('email')?.value;
+    const newPassword = this.passwordForm.get('newPassword')?.value;
+
+    this.authService.resetPassword(email, newPassword).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.step = 4;
+      },
+      error: (error) => {
+        this.isLoading = false;
+        this.errorMessage = error.message || 'Failed to reset password. Please try again.';
+      }
+    });
+  }
+
+  // OTP Resend functionality
+  resendOTP(): void {
+    if (!this.otpResendEnabled) return;
+    
+    this.sendOTP();
+    this.otpResendEnabled = false;
+    this.otpResendTimer = 30;
+  }
+
+  private startOtpResendTimer(): void {
+    const timer = setInterval(() => {
+      this.otpResendTimer--;
+      if (this.otpResendTimer <= 0) {
+        this.otpResendEnabled = true;
+        clearInterval(timer);
+      }
+    }, 1000);
+  }
+
+  // Navigation methods
+  goBackToEmail(): void {
+    this.step = 1;
+    this.errorMessage = '';
+  }
+
+  goBackToOTP(): void {
+    this.step = 2;
+    this.errorMessage = '';
   }
 
   private passwordMatchValidator(form: FormGroup) {

@@ -24,13 +24,58 @@ export class AuthService {
   }
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.API_URL}/auth/login`, credentials)
+    return this.http.post<{ token: string }>(`${this.API_URL}/auth/login`, credentials)
       .pipe(
-        tap(response => {
-          this.setCurrentUser(response.user, response.token);
+        map(response => {
+          // Extract user info from token and create AuthResponse
+          const user = this.createUserFromToken(response.token);
+          return {
+            user: user,
+            token: response.token,
+            type: 'Bearer'
+          };
+        }),
+        tap(authResponse => {
+          this.setCurrentUser(authResponse.user, authResponse.token);
           this.startSessionTimer();
         })
       );
+  }
+
+  private createUserFromToken(token: string): User {
+    const payload = this.decodeToken(token);
+    
+    console.log('Token payload:', payload);
+    
+    // Create user object from token payload
+    const user: User = {
+      user_id: payload.userId,
+      username: payload.sub,
+      email: `${payload.sub}@example.com`, // You might want to get this from a user profile endpoint
+      isActive: true,
+      approved:true,
+      phoneno: 0, // You might want to get this from a user profile endpoint
+      last_login: new Date().toISOString(),
+      role: {
+        role_id: this.getRoleIdFromRoleName(payload.roles[0]),
+        roleName: payload.roles && payload.roles.length > 0 ? payload.roles[0] : 'ROLE_USER'
+      }
+    };
+    
+    return user;
+  }
+
+  private getRoleIdFromRoleName(roleName: string): number {
+    // Map role names to IDs - adjust based on your backend
+    const roleMap: { [key: string]: number } = {
+      'ROLE_ADMIN': 1,
+      'ROLE_PROCUREMENT_OFFICER': 2,
+      'ROLE_PRODUCTION_MANAGER': 3,
+      'ROLE_INVENTORY_MANAGER': 4,
+      'ROLE_SUPPLIER':5
+
+    };
+    return roleMap[roleName] || 2; // Default to USER role
   }
 
   register(userData: RegisterRequest): Observable<any> {
@@ -81,13 +126,7 @@ export class AuthService {
     return roleNames.includes(user.role.roleName);
   }
 
-  isAdmin(): boolean {
-    return this.hasRole('ROLE_ADMIN');
-  }
 
-  isUser(): boolean {
-    return this.hasRole('ROLE_USER');
-  }
 
   // Get user role from token
   getRoleFromToken(): string | null {
@@ -96,14 +135,13 @@ export class AuthService {
     
     try {
       const payload = this.decodeToken(token);
-      // Assuming JWT contains roles array, take the first role
       return payload.roles && payload.roles.length > 0 ? payload.roles[0] : null;
     } catch {
       return null;
     }
   }
 
-  // Get user roles array from token (for compatibility)
+  // Get user roles array from token
   getRolesFromToken(): string[] {
     const token = this.getToken();
     if (!token) return [];
@@ -121,16 +159,23 @@ export class AuthService {
     return this.http.post<{ message: string }>(`${this.API_URL}/auth/forgot-password`, { email });
   }
 
-  verifyOTPAndResetPassword(email: string, otp: string, newPassword: string): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.API_URL}/auth/reset-password`, {
+  verifyOtp(email: string, otp: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.API_URL}/auth/verify-otp`, {
       email,
-      otp,
-      newPassword
+      otp
     });
   }
 
-  // Profile Update
-  updateProfile(userId: string, profileData: Partial<User>): Observable<User> {
+  resetPassword(email:string,newPassword:string):Observable<{message:string}>{
+     return this.http.post<{message:string}>(`${this.API_URL}/auth/reset-password`,{email,newPassword});
+  }
+
+  // Profile Update - You might want to add a method to fetch full user profile
+  getUserProfile(): Observable<User> {
+    return this.http.get<User>(`${this.API_URL}/auth/profile`);
+  }
+
+  updateProfile(userId: number, profileData: Partial<User>): Observable<User> {
     return this.http.put<User>(`${this.API_URL}/admin/users/${userId}`, profileData)
       .pipe(
         tap(updatedUser => {
@@ -161,22 +206,6 @@ export class AuthService {
   }
 
   private setCurrentUser(user: User, token: string): void {
-    // If user doesn't have role but we have a token, create role from token
-    if (!user.role && token) {
-      try {
-        const payload = this.decodeToken(token);
-        if (payload.roles && payload.roles.length > 0) {
-          // Create a Role object from the first role in JWT
-          user.role = {
-            role_id: 0, // This will be set by backend
-            roleName: payload.roles[0]
-          };
-        }
-      } catch (error) {
-        console.error('Error decoding token for role:', error);
-      }
-    }
-    
     localStorage.setItem('currentUser', JSON.stringify(user));
     localStorage.setItem('token', token);
     this.currentUserSubject.next(user);
@@ -189,18 +218,6 @@ export class AuthService {
     if (userStr && token && this.isAuthenticated()) {
       try {
         const user = JSON.parse(userStr);
-        
-        // If user doesn't have role but we have a token, create role from token
-        if ((!user.role || !user.role.roleName) && token) {
-          const roleFromToken = this.getRoleFromToken();
-          if (roleFromToken) {
-            user.role = {
-              role_id: user.role?.role_id || 0,
-              roleName: roleFromToken
-            };
-          }
-        }
-        
         this.currentUserSubject.next(user);
       } catch (error) {
         console.error('Error parsing user data from storage:', error);

@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { SupplierService } from '../../../services/supplier.service';
 import { AuthService } from '../../../services/auth.service';
-import { Supplier, SupplierStatus } from '../../../models/supplier.model';
+import { SupplierResponse,SupplierRequest } from '../../../models/supplier.model';
 
 @Component({
   selector: 'app-supplier-list',
@@ -95,27 +95,27 @@ import { Supplier, SupplierStatus } from '../../../models/supplier.model';
           <th class="px-6 py-3">Supplier Name</th>
           <th class="px-6 py-3">Contact</th>
           <th class="px-6 py-3">Location</th>
-          <th class="px-6 py-3">Payment Terms</th>
+         
           <th class="px-6 py-3">Rating</th>
-          <th class="px-6 py-3">Status</th>
+         
           <th class="px-6 py-3">Actions</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let supplier of filteredSuppliers" class="border-b hover:bg-gray-50">
           <td class="px-6 py-3">
-            <strong class="text-gray-800">{{ supplier.name }}</strong>
-            <div class="text-xs text-gray-500">{{ supplier.contactPerson }}</div>
+            <strong class="text-gray-800">{{ supplier.supplierName }}</strong>
+            <div class="text-xs text-gray-500">{{ supplier.contactName }}</div>
           </td>
           <td class="px-6 py-3">
-            <div class="text-gray-800">{{ supplier.email }}</div>
-            <div class="text-xs text-gray-500">{{ supplier.phoneNumber }}</div>
+            <div class="text-gray-800">{{ supplier.contactEmail }}</div>
+            <div class="text-xs text-gray-500">{{ supplier.phone }}</div>
           </td>
           <td class="px-6 py-3">
-            <div>{{ supplier.city }}, {{ supplier.state }}</div>
-            <div class="text-xs text-gray-500">{{ supplier.country }}</div>
+            <div>{{ supplier.address.addressCity }}, {{ supplier.address.addressState }}</div>
+            <div class="text-xs text-gray-500">{{ supplier.address.addressCountry }}</div>
           </td>
-          <td class="px-6 py-3">{{ supplier.paymentTerms }}</td>
+         
           <td class="px-6 py-3">
             <div class="flex items-center gap-1">
               <ng-container *ngFor="let star of getStarArray(supplier.rating)">
@@ -126,29 +126,15 @@ import { Supplier, SupplierStatus } from '../../../models/supplier.model';
               <span class="text-xs text-gray-600">({{ supplier.rating }}/5)</span>
             </div>
           </td>
-          <td class="px-6 py-3">
-            <span class="px-3 py-1 rounded-full text-xs font-semibold uppercase"
-                  [ngClass]="{
-                    'bg-green-100 text-green-700': supplier.status.toLowerCase() === 'active',
-                    'bg-gray-100 text-gray-700': supplier.status.toLowerCase() === 'inactive',
-                    'bg-red-100 text-red-700': supplier.status.toLowerCase() === 'blacklisted',
-                    'bg-amber-100 text-amber-800': supplier.status.toLowerCase() === 'pending_approval'
-                  }">
-              {{ getStatusDisplayName(supplier.status) }}
-            </span>
-          </td>
+   
           <td class="px-6 py-3">
             <div class="flex gap-3">
-              <a *ngIf="canManageSuppliers()" [routerLink]="['/suppliers/edit', supplier.id]"
+              <a *ngIf="canManageSuppliers()" [routerLink]="['/suppliers/edit', supplier.supplierId]"
                  class="text-blue-600 hover:text-blue-800" title="Edit">
                 <mat-icon>edit</mat-icon>
               </a>
-              <button *ngIf="canManageSuppliers()" (click)="toggleSupplierStatus(supplier)"
-                      class="text-yellow-600 hover:text-yellow-800" 
-                      [title]="supplier.status.toLowerCase() === 'active' ? 'Deactivate' : 'Activate'">
-                <mat-icon>{{ supplier.status.toLowerCase() === 'active' ? 'block' : 'check_circle' }}</mat-icon>
-              </button>
-              <button *ngIf="canManageSuppliers()" (click)="deleteSupplier(supplier)"
+        
+              <button *ngIf="canManageSuppliers()" (click)="deleteSupplier(supplier.supplierId)"
                       class="text-red-600 hover:text-red-800" title="Delete">
                 <mat-icon>delete</mat-icon>
               </button>
@@ -166,8 +152,8 @@ import { Supplier, SupplierStatus } from '../../../models/supplier.model';
   `
 })
 export class SupplierListComponent implements OnInit {
-  suppliers: Supplier[] = [];
-  filteredSuppliers: Supplier[] = [];
+  suppliers: SupplierResponse[] = [];
+  filteredSuppliers: SupplierResponse[] = [];
   searchTerm = '';
   selectedStatus = '';
   selectedRating = '';
@@ -183,27 +169,28 @@ export class SupplierListComponent implements OnInit {
 
   canManageSuppliers(): boolean {
     const currentUser = this.authService.getCurrentUser();
-    return currentUser?.role.toLowerCase() === 'procurement_officer' || currentUser?.role.toLowerCase() === 'admin';
+    return currentUser?.role.roleName.replace("ROLE_","").toLowerCase() === 'procurement_officer' || currentUser?.role.roleName.replace("ROLE_","").toLowerCase() === 'admin';
   }
 
   private loadSuppliers(): void {
     this.supplierService.getSuppliers().subscribe(suppliers => {
       this.suppliers = suppliers;
       this.filteredSuppliers = suppliers;
+      console.log(this.filteredSuppliers)
     });
   }
 
   applyFilter(): void {
     this.filteredSuppliers = this.suppliers.filter(supplier => {
       const matchesSearch = !this.searchTerm ||
-        supplier.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        supplier.contactPerson.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        supplier.email.toLowerCase().includes(this.searchTerm.toLowerCase());
+        supplier.supplierName.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        supplier.contactName.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        supplier.contactEmail.toLowerCase().includes(this.searchTerm.toLowerCase());
 
-      const matchesStatus = !this.selectedStatus || supplier.status.toLowerCase() === this.selectedStatus;
-      const matchesRating = !this.selectedRating || supplier.rating >= parseInt(this.selectedRating, 10);
+     // const matchesStatus = !this.selectedStatus || supplier.status.toLowerCase() === this.selectedStatus;
+      const matchesRating = !this.selectedRating ||supplier.rating >= parseInt(this.selectedRating, 10);
 
-      return matchesSearch && matchesStatus && matchesRating;
+      return matchesSearch  && matchesRating;
     });
   }
 
@@ -214,16 +201,11 @@ export class SupplierListComponent implements OnInit {
     this.filteredSuppliers = this.suppliers;
   }
 
-  toggleSupplierStatus(supplier: Supplier): void {
-    const newStatus = supplier.status.toLowerCase() === 'active' ? 'inactive' : 'active';
-    this.supplierService.updateSupplier(supplier.id.toString(), { status: newStatus as SupplierStatus }).subscribe(() => {
-      this.loadSuppliers();
-    });
-  }
+ 
 
-  deleteSupplier(supplier: Supplier): void {
-    if (confirm('Delete ' + supplier.name + '?')) {
-      this.supplierService.deleteSupplier(supplier.id.toString()).subscribe(() => {
+  deleteSupplier(supplierId:number): void {
+    if (confirm('Are u sure u want to delete ?')) {
+      this.supplierService.deleteSupplier(supplierId).subscribe(() => {
         this.loadSuppliers();
       });
     }

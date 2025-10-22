@@ -31,8 +31,8 @@
         <select formControlName="supplierId"
                 class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200">
           <option [ngValue]="null" disabled>Select a supplier</option>
-          <option *ngFor="let supplier of suppliers" [ngValue]="supplier.id">
-            {{ supplier.name }}
+          <option *ngFor="let supplier of suppliers" [ngValue]="supplier.supplierId">
+            {{ supplier.supplierName }}
           </option>
         </select>
       </div>

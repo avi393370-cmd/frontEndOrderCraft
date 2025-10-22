@@ -1,0 +1,141 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+  <!-- Page header -->
+  <div class="mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800">
+      {{ isEditMode ? 'Edit' : 'Add New' }} Supplier
+    </h2>
+    <p class="text-gray-500">
+      {{ isEditMode ? 'Update' : 'Create' }} supplier information and contact details
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+      <form [formGroup]="supplierForm" (ngSubmit)="onSubmit()" class="space-y-6">
+
+        <!-- Basic Information -->
+        <div class="bg-white rounded-xl shadow">
+          <div class="px-6 py-4 border-b">
+            <h5 class="text-lg font-semibold text-gray-800">Basic Information</h5>
+          </div>
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Supplier Name*</label>
+              <input formControlName="supplierName" type="text" placeholder="Enter supplier name"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"/>
+              <p *ngIf="supplierForm.get('supplierName')?.hasError('required') && supplierForm.get('supplierName')?.touched"
+                 class="text-red-600 text-sm mt-1">Supplier name is required</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Contact Name*</label>
+              <input formControlName="contactName" type="text" placeholder="Enter contact name"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"/>
+              <p *ngIf="supplierForm.get('contactName')?.hasError('required') && supplierForm.get('contactName')?.touched"
+                 class="text-red-600 text-sm mt-1">Contact name is required</p>
+            </div>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Email*</label>
+              <input formControlName="contactEmail" type="email" placeholder="Enter email"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"/>
+              <p *ngIf="supplierForm.get('contactEmail')?.hasError('required') && supplierForm.get('contactEmail')?.touched"
+                 class="text-red-600 text-sm mt-1">Email is required</p>
+              <p *ngIf="supplierForm.get('contactEmail')?.hasError('email') && supplierForm.get('contactEmail')?.touched"
+                 class="text-red-600 text-sm mt-1">Invalid email format</p>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number*</label>
+              <input formControlName="phone" type="text" placeholder="Enter phone number"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"/>
+              <p *ngIf="supplierForm.get('phone')?.hasError('required') && supplierForm.get('phone')?.touched"
+                 class="text-red-600 text-sm mt-1">Phone number is required</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address Information -->
+        <div class="bg-white rounded-xl shadow" formGroupName="address">
+          <div class="px-6 py-4 border-b">
+            <h5 class="text-lg font-semibold text-gray-800">Address Information*</h5>
+          </div>
+          <div class="p-6 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Street*</label>
+              <input formControlName="addressStreet" type="text" placeholder="Enter street"
+                     class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"/>
+              <p *ngIf="supplierForm.get('address.addressStreet')?.hasError('required') && supplierForm.get('address.addressStreet')?.touched"
+                 class="text-red-600 text-sm mt-1">Street is required</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <input formControlName="addressCity" placeholder="City" class="border rounded-lg px-3 py-2"/>
+              </div>
+              <div>
+                <input formControlName="addressState" placeholder="State" class="border rounded-lg px-3 py-2"/>
+              </div>
+              <div>
+                <input formControlName="addressPostalCode" placeholder="ZIP" class="border rounded-lg px-3 py-2"/>
+              </div>
+            </div>
+
+            <div>
+              <select formControlName="addressCountry" class="border rounded-lg px-3 py-2 w-full">
+                <option value="">Select Country*</option>
+                <option value="USA">United States</option>
+                <option value="Canada">Canada</option>
+                <option value="Mexico">Mexico</option>
+                <option value="India">India</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rating -->
+        <div class="bg-white rounded-xl shadow">
+          <div class="px-6 py-4 border-b">
+            <h5 class="text-lg font-semibold text-gray-800">Performance Rating</h5>
+          </div>
+          <div class="p-6">
+            <label class="block font-medium text-gray-800 mb-2">
+              Supplier Rating: {{ supplierForm.get('rating')?.value }}/5
+            </label>
+            <input type="range" min="1" max="5" step="0.1" formControlName="rating"
+                   class="w-full accent-yellow-400"/>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex justify-end gap-3 pt-6 border-t">
+          <button type="button" (click)="goBack()"
+                  class="px-4 py-2 rounded-lg border bg-gray-50 hover:bg-gray-100">
+            Cancel
+          </button>
+          <button type="submit"
+                  class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  [disabled]="supplierForm.invalid || isLoading">
+            {{ isLoading ? 'Saving...' : (isEditMode ? 'Update Supplier' : 'Save Supplier') }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- RIGHT: summary -->
+    <div class="space-y-6">
+      <div class="bg-white rounded-xl shadow p-6">
+        <h5 class="text-lg font-semibold text-gray-800 mb-4">Supplier Summary</h5>
+        <p><strong>Name:</strong> {{ supplierForm.get('supplierName')?.value }}</p>
+        <p><strong>Contact:</strong> {{ supplierForm.get('contactName')?.value }}</p>
+        <p><strong>Email:</strong> {{ supplierForm.get('contactEmail')?.value }}</p>
+        <p><strong>Phone:</strong> {{ supplierForm.get('phone')?.value }}</p>
+        <p><strong>Country:</strong> {{ supplierForm.get('address.addressCountry')?.value }}</p>
+      </div>
+    </div>
+  </div>
+
+</div>

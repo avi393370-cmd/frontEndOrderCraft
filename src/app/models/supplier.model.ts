@@ -1,28 +1,15 @@
-export interface Supplier {
-  id: number;
-  name: string;
-  contactPerson: string;
-  email: string;
-  phoneNumber: string;
-  address: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-  taxId?: string;
-  paymentTerms: string;
-  status: SupplierStatus;
-  rating: number;
-  createdAt: Date;
-  updatedAt: Date;
+// src/app/models/supplier-request.model.ts
+
+
+export interface SupplierRequest {
+  supplierName: string;
+  contactName: string;
+  contactEmail: string;
+  phone: string;
+  rating?: number;
+  address: Address;
 }
 
-export enum SupplierStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  BLACKLISTED = 'blacklisted',
-  PENDING_APPROVAL = 'pending_approval'
-}
 
 export interface SupplierPerformance {
   supplierId: number;
@@ -35,3 +22,40 @@ export interface SupplierPerformance {
   qualityRating: number;
   lastOrderDate: Date;
 }
+
+
+export interface Address {
+  addressStreet: string;
+  addressCity: string;
+  addressState: string;
+  addressPostalCode: string;
+  addressCountry: string;
+}
+
+
+export interface SupplierResponse {
+  supplierId: number;
+  supplierName: string;
+  contactName: string;
+  contactEmail: string;
+  phone: string;
+  rating: number;
+  contractFile?: string;
+  address: Address;
+  userId: number;
+}
+
+
+
+export interface Supplier {
+  supplierId?: number;
+  supplierName: string;
+  contactName: string;
+  contactEmail: string;
+  phone: string;
+  rating?: number;
+  contractFile?: string;
+  address: Address;
+  userId?: number;
+}
+

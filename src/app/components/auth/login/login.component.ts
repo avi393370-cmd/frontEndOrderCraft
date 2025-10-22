@@ -43,13 +43,9 @@ onSubmit(): void {
     next: (res) => {
       this.isLoading = false;
       console.log('Login response:', res);
-      
-      // Use AuthService role checking methods
-      if (this.authService.isAdmin()) {
-        this.router.navigate(['/users']);
-      } else {
+    
         this.router.navigate(['/dashboard']);
-      }
+      
     },
     error: (error) => {
       this.isLoading = false;
@@ -82,14 +78,5 @@ onSubmit(): void {
     }
   }
 
-  // Alternative approach using AuthService methods
-  private navigateUsingAuthService(): void {
-    if (this.authService.isAdmin()) {
-      this.router.navigate(['/users']);
-    } else if (this.authService.isUser()) {
-      this.router.navigate(['/dashboard']);
-    } else {
-      this.router.navigate(['/dashboard']);
-    }
-  }
+
 }
