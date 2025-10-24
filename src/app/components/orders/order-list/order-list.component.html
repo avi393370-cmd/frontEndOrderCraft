@@ -1,121 +1,579 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-  <!-- Header -->
-  <div class="mb-6 flex items-center justify-between flex-wrap gap-4">
+<div class="max-w-7xl mx-auto px-6 py-10 space-y-8">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between">
     <div>
-      <h2 class="text-2xl font-semibold text-gray-800">Order Management</h2>
-      <p class="text-gray-500">Track and manage all purchase orders</p>
+      <h1 class="text-3xl font-bold text-gray-800 flex items-center gap-2">
+        <span class="material-icons text-indigo-600">inventory_2</span>
+        Purchase Orders
+      </h1>
+      <p class="text-sm text-gray-500 mt-1">
+        Manage all your orders from a single view.
+      </p>
     </div>
-    <a routerLink="/orders/add"
-       class="bg-blue-600 text-white px-4 py-2 rounded-lg inline-flex items-center gap-2">
-      <span class="material-icons">add</span>
-      Create New Order
-    </a>
+    <div class="flex items-center gap-4">
+      <!-- Sort by Date Button -->
+      <button
+        (click)="toggleSort()"
+        class="flex items-center gap-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg shadow-sm transition duration-200"
+      >
+        <span class="material-icons text-sm">sort</span>
+        Sort by Date {{ isSortedDesc ? "↑ Oldest" : "↓ Recent" }}
+      </button>
+
+      <!-- Clear Filters Button -->
+      <button
+        (click)="filterForm.reset()"
+        class="flex items-center gap-2 text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded-lg shadow-sm transition duration-200"
+      >
+        <span class="material-icons text-sm">clear_all</span>
+        Clear Filters
+      </button>
+    </div>
   </div>
 
   <!-- Filters -->
-  <div class="bg-white rounded-xl shadow mb-6 p-6">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div>
-        <label class="block mb-1 text-sm font-medium">Search Orders</label>
-        <div class="relative">
-          <input type="text" [(ngModel)]="searchTerm" (input)="applyFilter()"
-                 placeholder="Search by order number or supplier"
-                 class="w-full border rounded-lg px-3 py-2 pl-9 focus:ring focus:ring-blue-200"/>
-          <span class="material-icons absolute left-2 top-2.5 text-gray-400">search</span>
-        </div>
-      </div>
+  <form
+    [formGroup]="filterForm"
+    class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 grid grid-cols-1 md:grid-cols-4 gap-4"
+  >
+    <!-- Status Filter -->
+    <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1"
+        >Delivery Status</label
+      >
+      <select
+        formControlName="status"
+        class="w-full bg-white border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+      >
+        <option value="">All</option>
+        <option value="Pending">Pending</option>
+        <option value="Dispatched">Dispatched</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
 
-      <div>
-        <label class="block mb-1 text-sm font-medium">Status</label>
-        <select [(ngModel)]="selectedStatus" (change)="applyFilter()"
-                class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200">
-          <option value="">All Status</option>
-          <option value="draft">Draft</option>
-          <option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="shipped">Shipped</option>
-          <option value="delivered">Delivered</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
-      </div>
+    <!-- Date Filter -->
+    <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1"
+        >Order Date</label
+      >
+      <input
+        type="date"
+        formControlName="date"
+        class="w-full border border-gray-300 rounded-md px-4 py-2 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+      />
+    </div>
 
-      <div>
-        <label class="block mb-1 text-sm font-medium">Date Range</label>
-        <select [(ngModel)]="selectedDateRange" (change)="applyFilter()"
-                class="w-full border rounded-lg px-3 py-2 focus:ring focus:ring-blue-200">
-          <option value="">All Time</option>
-          <option value="today">Today</option>
-          <option value="week">This Week</option>
-          <option value="month">This Month</option>
-          <option value="quarter">This Quarter</option>
-        </select>
-      </div>
+    <!-- Export Buttons -->
+    <div class="flex gap-2 md:col-span-2 md:justify-end md:items-end">
+      <button
+        (click)="downloadReport()"
+        type="button"
+        class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition shadow-sm"
+      >
+        <span class="material-icons text-sm">picture_as_pdf</span>
+        Download PDF
+      </button>
 
-      <div class="flex items-end">
-        <button type="button" (click)="clearFilters()"
-                class="w-full border px-4 py-2 rounded-lg flex items-center justify-center gap-2">
-          <span class="material-icons">clear</span>
-          Clear
-        </button>
-      </div>
+      <button
+        type="button"
+        (click)="exportToExcel()"
+        class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition shadow-sm"
+      >
+        <span class="material-icons text-sm">table_chart</span>
+        Export to Excel
+      </button>
+    </div>
+  </form>
+
+  <!-- Orders Table -->
+  <div *ngIf="orders.length > 0; else noOrders" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order Details</th>
+            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items Summary</th>
+            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr 
+            *ngFor="let order of orders" 
+            class="hover:bg-gray-50 transition cursor-pointer"
+            [ngClass]="{
+              'opacity-60': order.deliveryStatus === 'CANCELLED' || order.deliveryStatus === 'RETURNED'
+            }"
+          >
+            <!-- Order Details Column -->
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-lg font-semibold text-gray-900">#{{ order.purchaseOrderId }}</span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                    {{ order.orderType || order.ordertype || 'N/A' }}
+                  </span>
+                </div>
+                <div class="text-sm text-gray-600 space-y-1">
+                  <p class="flex items-center gap-2">
+                    <span class="material-icons text-indigo-500 text-sm">event</span>
+                    <span>Ordered: {{ order.orderDate }}</span>
+                  </p>
+                  <p class="flex items-center gap-2">
+                    <span class="material-icons text-indigo-500 text-sm">schedule</span>
+                    <span>Expected: {{ order.expectedDelivery }}</span>
+                  </p>
+                  <p class="flex items-center gap-2">
+                    <span class="material-icons text-indigo-500 text-sm">local_shipping</span>
+                    <span>Supplier: {{ getSupplierName(order.supplier?.supplierId) }}</span>
+                  </p>
+                </div>
+              </div>
+            </td>
+
+            <!-- Items Column -->
+            <td class="px-6 py-4">
+              <div class="space-y-3">
+                <div class="text-sm text-gray-600">
+                  <p class="font-medium mb-1">Items Summary:</p>
+                  <p>{{ order.items.length }} item(s) in this order</p>
+                  <p class="text-indigo-600 font-semibold mt-1">
+                    Total: ${{ getOrderTotal(order.items).toFixed(2) }}
+                  </p>
+                </div>
+                <button
+                  (click)="viewOrderDetails(order); $event.stopPropagation()"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition text-xs font-medium"
+                >
+                  <span class="material-icons text-sm">visibility</span>
+                  View Items
+                </button>
+              </div>
+            </td>
+
+            <!-- Status Column -->
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span
+                class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full"
+                [ngClass]="{
+                  'bg-yellow-100 text-yellow-800': order.deliveryStatus === 'PENDING',
+                  'bg-blue-100 text-blue-800': order.deliveryStatus === 'DISPATCHED',
+                  'bg-green-100 text-green-800': order.deliveryStatus === 'DELIVERED',
+                  'bg-red-100 text-red-800': order.deliveryStatus === 'CANCELLED',
+                  'bg-gray-100 text-gray-800': order.deliveryStatus === 'RETURNED',
+                }"
+              >
+                <span 
+                  class="material-icons text-xs"
+                  [ngClass]="{
+                    'text-yellow-600': order.deliveryStatus === 'PENDING',
+                    'text-blue-600': order.deliveryStatus === 'DISPATCHED',
+                    'text-green-600': order.deliveryStatus === 'DELIVERED',
+                    'text-red-600': order.deliveryStatus === 'CANCELLED',
+                    'text-gray-600': order.deliveryStatus === 'RETURNED',
+                  }"
+                >
+                  {{
+                    order.deliveryStatus === 'PENDING' ? 'schedule' :
+                    order.deliveryStatus === 'DISPATCHED' ? 'local_shipping' :
+                    order.deliveryStatus === 'DELIVERED' ? 'check_circle' :
+                    order.deliveryStatus === 'CANCELLED' ? 'cancel' : 'undo'
+                  }}
+                </span>
+                {{ order.deliveryStatus }}
+              </span>
+            </td>
+
+            <!-- Actions Column -->
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex flex-col gap-2">
+                <!-- Cancel Button -->
+                <button
+                  *ngIf="
+                    order.deliveryStatus !== 'DELIVERED' &&
+                    order.deliveryStatus !== 'CANCELLED' &&
+                    order.deliveryStatus !== 'RETURNED'
+                  "
+                  (click)="onCancelOrder(order.purchaseOrderId); $event.stopPropagation()"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-red-500 text-white text-xs font-medium shadow-sm hover:bg-red-600 transition-all duration-200"
+                >
+                  <span class="material-icons text-sm">cancel</span>
+                  Cancel
+                </button>
+
+                <!-- Invoice Button -->
+                <button
+                  *ngIf="order.deliveryStatus === 'DELIVERED'"
+                  (click)="downloadInvoicePdf(order.purchaseOrderId); $event.stopPropagation()"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-indigo-600 text-white text-xs font-medium shadow-sm hover:bg-indigo-700 transition-all duration-200"
+                >
+                  <span class="material-icons text-sm">receipt</span>
+                  Invoice
+                </button>
+
+                <!-- Return Button -->
+                <button
+                  *ngIf="
+                    order.deliveryStatus === 'DELIVERED' &&
+                    order.ordertype === 'CUSTOMER'
+                  "
+                  (click)="openReturnModal(order); $event.stopPropagation()"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-orange-500 text-white text-xs font-medium shadow-sm hover:bg-orange-600 transition-all duration-200"
+                >
+                  <span class="material-icons text-sm">assignment_return</span>
+                  Return
+                </button>
+
+                <!-- Edit Button -->
+                <button
+                  *ngIf="
+                    order.deliveryStatus !== 'CANCELLED' &&
+                    order.deliveryStatus !== 'RETURNED' &&
+                    order.deliveryStatus !== 'DELIVERED'
+                  "
+                  [title]="'Edit order #' + order.purchaseOrderId"
+                  (click)="openEditModal(order); $event.stopPropagation()"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-yellow-500 text-white text-xs font-medium shadow-sm hover:bg-yellow-600 transition-all duration-200"
+                >
+                  <span class="material-icons text-sm">edit</span>
+                  Edit
+                </button>
+
+                <!-- Delete Button -->
+                <button
+                  (click)="deleteOrder(order.purchaseOrderId); $event.stopPropagation()"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-red-600 text-white text-xs font-medium shadow-sm hover:bg-red-700 transition-all duration-200"
+                >
+                  <span class="material-icons text-sm">delete</span>
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <!-- Table -->
-  <div class="bg-white rounded-xl shadow overflow-x-auto">
-    <table class="min-w-full divide-y divide-gray-200">
-      <thead class="bg-gray-50">
-        <tr>
-          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">Order Number</th>
-          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">Supplier | Customer</th>
-          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">Items</th>
-          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">Total Amount</th>
-          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">Status</th>
-          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">Expected Delivery</th>
-          <th class="px-4 py-3 text-left text-sm font-medium text-gray-600">Actions</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-gray-100">
-        <tr *ngFor="let order of filteredOrders" class="hover:bg-gray-50">
-          <td class="px-4 py-3">
-            <div>
-              <strong class="text-gray-800 text-sm">{{order.orderNumber}}</strong>
-              <small class="block text-gray-500 text-xs">{{order.orderDate | date:'short'}}</small>
-            </div>
-          </td>
-          <td class="px-4 py-3">{{order.orderType.toString() === "SUPPLIER" ? order.supplierName:order.customerName}} </td>
-          <td class="px-4 py-3 text-sm text-gray-600">{{order.items.length}} item(s)</td>
-          <td class="px-4 py-3 font-semibold text-gray-800">{{order.totalAmount | currency:'INR'}}</td>
-          <td class="px-4 py-3">
-            <span class="px-3 py-1 rounded-full text-xs font-medium"
-                  [ngClass]="{
-                    'bg-gray-100 text-gray-600':   order.status.toLowerCase() === 'draft',
-                    'bg-amber-100 text-amber-800': order.status.toLowerCase() === 'pending',
-                    'bg-blue-100 text-blue-800':   order.status.toLowerCase() === 'confirmed',
-                    'bg-purple-100 text-purple-800': order.status.toLowerCase() === 'shipped',
-                    'bg-green-100 text-green-800':   order.status.toLowerCase() === 'delivered',
-                    'bg-red-100 text-red-800':       order.status.toLowerCase() === 'cancelled',
-                    'bg-yellow-100 text-yellow-800': order.status.toLowerCase() === 'returned'
-                  }">
-              {{getStatusDisplayName(order.status)}}
-            </span>
-          </td>
-          <td class="px-4 py-3">{{order.expectedDeliveryDate | date:'mediumDate'}}</td>
-          <td class="px-4 py-3">
-            <div class="flex gap-2">
-              <a [routerLink]="['/orders/edit', order.id]" class="text-blue-600 hover:text-blue-800 hover:cursor-pointer">
-                <span class="material-icons">edit</span>
-              </a>
-              <button type="button" (click)="updateOrderStatus(order)" class="text-purple-600 hover:text-purple-800 hover:cursor-pointer">
-                <span class="material-icons">update</span>
-              </button>
-              <button type="button" (click)="deleteOrder(order)" class="text-red-600 hover:text-red-800 hover:cursor-pointer">
-                <span class="material-icons">delete</span>
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- No Orders -->
+  <ng-template #noOrders>
+    <div class="text-center py-20 text-gray-500">
+      <span class="material-icons text-6xl mb-4 text-gray-300">inventory_2</span>
+      <p class="text-lg font-semibold">No purchase orders found.</p>
+      <p class="text-sm mt-1">Try changing your filters.</p>
+    </div>
+  </ng-template>
+</div>
+
+<!-- ============================== -->
+<!-- ORDER DETAILS MODAL -->
+<!-- ============================== -->
+<div
+  *ngIf="orderDetailsModalVisible"
+  class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-30"
+>
+  <div
+    class="bg-white rounded-xl shadow-lg max-w-4xl w-full p-6 relative max-h-[85vh] overflow-y-auto"
+  >
+    <button
+      (click)="closeOrderDetailsModal()"
+      class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition"
+    >
+      <span class="material-icons">close</span>
+    </button>
+
+    <h2 class="text-xl font-semibold mb-4 text-gray-800 flex items-center gap-2">
+      <span class="material-icons text-indigo-600">receipt_long</span>
+      Order #{{ selectedOrder?.purchaseOrderId }} - Items Details
+    </h2>
+
+    <div class="space-y-4">
+      <!-- Order Summary -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-indigo-50 rounded-lg">
+        <div class="text-center">
+          <p class="text-sm text-gray-600">Order Type</p>
+          <p class="font-semibold text-indigo-700">{{ selectedOrder?.orderType || selectedOrder?.ordertype || 'N/A' }}</p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm text-gray-600">Order Date</p>
+          <p class="font-semibold text-indigo-700">{{ selectedOrder?.orderDate }}</p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm text-gray-600">Expected Delivery</p>
+          <p class="font-semibold text-indigo-700">{{ selectedOrder?.expectedDelivery }}</p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm text-gray-600">Total Items</p>
+          <p class="font-semibold text-indigo-700">{{ selectedOrder?.items?.length || 0 }}</p>
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Price</th>
+              <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Cost</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <tr *ngFor="let item of selectedOrder?.items" class="hover:bg-gray-50 transition">
+              <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                {{ item.product?.productName || item.rawmaterial?.material_name || 'Unknown Item' }}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                {{ item.product?.productId || item.rawmaterial?.raw_material_id }}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                {{ item.quantity }}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                ${{ (item.cost / item.quantity).toFixed(2) }}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-green-600">
+                ${{ item.cost.toFixed(2) }}
+              </td>
+            </tr>
+          </tbody>
+          <tfoot class="bg-gray-50">
+            <tr>
+              <td colspan="4" class="px-4 py-3 text-sm font-semibold text-gray-900 text-right">Order Total:</td>
+              <td class="px-4 py-3 text-sm font-bold text-indigo-600">
+                ${{ getOrderTotal(selectedOrder?.items).toFixed(2) }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="flex justify-end mt-6">
+      <button
+        (click)="closeOrderDetailsModal()"
+        class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
+      >
+        <span class="material-icons text-sm">close</span>
+        Close
+      </button>
+    </div>
   </div>
 </div>
+
+<!-- ============================== -->
+<!-- EDIT MODAL DIALOG -->
+<!-- ============================== -->
+<div
+  *ngIf="editModalVisible"
+  class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-30"
+>
+  <div
+    class="bg-white rounded-xl shadow-lg max-w-4xl w-full p-6 relative max-h-[85vh] overflow-y-auto"
+  >
+    <button
+      (click)="closeEditModal()"
+      class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition"
+    >
+      <span class="material-icons">close</span>
+    </button>
+
+    <h2 class="text-xl font-semibold mb-4 text-gray-800 flex items-center gap-2">
+      <span class="material-icons text-indigo-600">edit</span>
+      Edit Order #{{ editingOrderId }}
+    </h2>
+
+    <form [formGroup]="orderForm" (ngSubmit)="saveEditedOrder()">
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <!-- Order Type -->
+        <div>
+          <label class="block mb-2 font-medium text-gray-700">Order Type</label>
+          <input
+            type="text"
+            formControlName="orderType"
+            class="w-full border border-gray-300 p-2 rounded-lg bg-gray-100 focus:outline-none"
+            readonly
+          />
+        </div>
+
+        <!-- Order Date -->
+        <div>
+          <label class="block mb-2 font-medium text-gray-700">Order Date</label>
+          <input
+            type="date"
+            formControlName="orderDate"
+            class="w-full border border-gray-300 p-2 rounded-lg bg-gray-100 focus:outline-none"
+            readonly
+          />
+        </div>
+
+        <!-- Expected Delivery -->
+        <div>
+          <label class="block mb-2 font-medium text-gray-700">Expected Delivery</label>
+          <input
+            type="date"
+            formControlName="expectedDelivery"
+            class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          />
+        </div>
+
+        <!-- Supplier ID -->
+        <div>
+          <label class="block mb-2 font-medium text-gray-700">Supplier ID</label>
+          <input
+            type="number"
+            formControlName="supplierId"
+            class="w-full border border-gray-300 p-2 rounded-lg bg-gray-100 focus:outline-none"
+            readonly
+          />
+        </div>
+
+        <!-- Delivery Status -->
+        <div class="col-span-2">
+          <label class="block mb-2 font-medium text-gray-700">Delivery Status</label>
+          <select
+            formControlName="deliveryStatus"
+            class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+          >
+            <option value="" disabled>Select Status</option>
+            <option value="PENDING">PENDING</option>
+            <option value="DISPATCHED">DISPATCHED</option>
+            <option value="DELIVERED">DELIVERED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Items Section -->
+      <div class="mb-6">
+        <h3 class="text-lg font-semibold mb-4 text-gray-800 flex items-center gap-2">
+          <span class="material-icons text-indigo-600">shopping_cart</span>
+          Order Items
+        </h3>
+        
+        <div formArrayName="items" class="space-y-4">
+          <div
+            *ngFor="let item of items.controls; let i = index"
+            [formGroupName]="i"
+            class="grid grid-cols-4 gap-4 items-center border border-gray-200 p-4 rounded-lg"
+          >
+            <!-- Product/Raw Material Selector -->
+            <div>
+              <label class="block mb-2 font-medium text-gray-700">
+                {{ isCustomerOrder() ? "Product" : "Raw Material" }}
+              </label>
+              <select
+                formControlName="productId"
+                class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                [disabled]="!!item.get('itemId')?.value"
+              >
+                <option value="">
+                  Select {{ isCustomerOrder() ? "Product" : "Raw Material" }}
+                </option>
+                <option
+                  *ngFor="
+                    let option of isCustomerOrder() ? products : rawMaterials
+                  "
+                  [value]="option.id"
+                >
+                  {{ option.name }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Quantity -->
+            <div>
+              <label class="block mb-2 font-medium text-gray-700">Quantity</label>
+              <input
+                type="number"
+                formControlName="quantity"
+                class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                min="1"
+                (input)="onQuantityChange(i)"
+              />
+            </div>
+
+            <!-- Unit Price -->
+            <div>
+              <label class="block mb-2 font-medium text-gray-700">Unit Price</label>
+              <input
+                type="number"
+                formControlName="unitPrice"
+                class="w-full border border-gray-300 p-2 rounded-lg bg-gray-100 focus:outline-none"
+                readonly
+              />
+            </div>
+
+            <!-- Cost -->
+            <div>
+              <label class="block mb-2 font-medium text-gray-700">Cost</label>
+              <input
+                type="number"
+                formControlName="cost"
+                class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                min="0"
+                step="0.01"
+              />
+            </div>
+
+            <!-- Remove Button -->
+            <div class="col-span-4 flex justify-end">
+              <button
+                type="button"
+                (click)="removeItem(i)"
+                class="text-red-600 hover:text-red-800 font-medium text-sm flex items-center gap-1 transition"
+                *ngIf="items.length > 1"
+              >
+                <span class="material-icons text-sm">delete</span>
+                Remove Item
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Item Button -->
+      <div class="mb-6">
+        <button
+          type="button"
+          (click)="addItem()"
+          class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
+        >
+          <span class="material-icons text-sm">add</span>
+          Add {{ isCustomerOrder() ? "Product" : "Raw Material" }}
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="closeEditModal()"
+          class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition flex items-center gap-2"
+        >
+          <span class="material-icons text-sm">cancel</span>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          [disabled]="orderForm.invalid"
+          class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-400 transition flex items-center gap-2"
+        >
+          <span class="material-icons text-sm">save</span>
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<app-order-return-modal
+  [order]="selectedOrder"
+  [open]="returnModalVisible"
+  (closed)="closeReturnModal()"
+  (submitted)="submitReturnOrder($event)"
+></app-order-return-modal>

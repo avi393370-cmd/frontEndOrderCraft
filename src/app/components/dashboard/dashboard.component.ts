@@ -11,6 +11,7 @@ import { OrderService } from '../../services/order.service';
 import { SupplierService } from '../../services/supplier.service';
 import { InventoryItem, InventoryReport } from '../../models/inventory.model';
 import { Order, OrderSummary } from '../../models/order.model';
+import { ProcurementService } from '../../services/procurement.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -53,7 +54,7 @@ import { Order, OrderSummary } from '../../models/order.model';
               <mat-icon class="text-white text-3xl">shopping_cart</mat-icon>
             </div>
             <div>
-              <h3 class="text-3xl font-bold text-gray-800">{{orderSummary?.totalOrders || 0}}</h3>
+              <h3 class="text-3xl font-bold text-gray-800">{{totalOrders || 0}}</h3>
               <p class="text-gray-600 font-medium">Total Orders</p>
             </div>
           </div>
@@ -99,12 +100,12 @@ import { Order, OrderSummary } from '../../models/order.model';
                 <table mat-table [dataSource]="recentOrders" class="w-full">
                   <ng-container matColumnDef="orderNumber">
                     <th mat-header-cell *matHeaderCellDef class="text-left font-medium text-gray-600 py-3">Order #</th>
-                    <td mat-cell *matCellDef="let order" class="py-3">{{order.orderNumber}}</td>
+                    <td mat-cell *matCellDef="let order" class="py-3">{{order.purchaseOrderId}}</td>
                   </ng-container>
 
                   <ng-container matColumnDef="supplier">
                     <th mat-header-cell *matHeaderCellDef class="text-left font-medium text-gray-600 py-3">Supplier | Customer</th>
-                    <td mat-cell *matCellDef="let order" class="py-3">{{order.supplierName || order.customerName}}</td>
+                    <td mat-cell *matCellDef="let order" class="py-3">{{order.supplier.supplierName || order.customer.customerName}}</td>
                   </ng-container>
 
                   <ng-container matColumnDef="amount">
@@ -117,18 +118,23 @@ import { Order, OrderSummary } from '../../models/order.model';
                     <td mat-cell *matCellDef="let order" class="py-3">
                       <span class="px-3 py-1 rounded-full text-xs font-medium" 
                             [class]="{
-                              'bg-amber-100 text-amber-800': order.status.toLowerCase() === 'pending',
-                              'bg-green-100 text-green-800': order.status.toLowerCase() === 'delivered',
-                              'bg-red-100 text-red-800': order.status.toLowerCase() === 'cancelled'
+                              'bg-amber-100 text-amber-800': order.deliveryStatus.toLowerCase() === 'pending',
+                              'bg-green-100 text-green-800': order.deliveryStatus.toLowerCase() === 'delivered',
+                              'bg-red-100 text-red-800': order.deliveryStatus.toLowerCase() === 'cancelled'
                             }">
-                        {{order.status | titlecase}}
+                        {{order.deliveryStatus | titlecase}}
                       </span>
                     </td>
                   </ng-container>
 
-                  <ng-container matColumnDef="date">
-                    <th mat-header-cell *matHeaderCellDef class="text-left font-medium text-gray-600 py-3">Date</th>
-                    <td mat-cell *matCellDef="let order" class="py-3">{{order.orderDate | date:'short'}}</td>
+                  <ng-container matColumnDef="order-date">
+                    <th mat-header-cell *matHeaderCellDef class="text-left font-medium text-gray-600 py-3">OrderDate</th>
+                    <td mat-cell *matCellDef="let order" class="py-3">{{order.orderDate }}</td>
+                  </ng-container>
+
+                    <ng-container matColumnDef="expectedDelivery-date">
+                    <th mat-header-cell *matHeaderCellDef class="text-left font-medium text-gray-600 py-3">ExpectedDelivery</th>
+                    <td mat-cell *matCellDef="let order" class="py-3">{{order.expectedDelivery }}</td>
                   </ng-container>
 
                   <tr mat-header-row *matHeaderRowDef="displayedColumns" class="border-b"></tr>
@@ -226,12 +232,14 @@ import { Order, OrderSummary } from '../../models/order.model';
 export class DashboardComponent implements OnInit {
   inventoryReport: InventoryReport | null = null;
   orderSummary: OrderSummary | null = null;
-  recentOrders: Order[] = [];
+  totalOrders!:number
+  recentOrders: any[] = [];
   lowStockItems: InventoryItem[] = [];
-  displayedColumns: string[] = ['orderNumber', 'supplier', 'amount', 'status', 'date'];
+  displayedColumns: string[] = ['orderNumber', 'supplier', 'status', 'order-date','expectedDelivery-date'];
 
   constructor(
     private inventoryService: InventoryService,
+    private procurementService:ProcurementService,
     private orderService: OrderService,
     private supplierService: SupplierService
   ) {}
@@ -252,8 +260,10 @@ export class DashboardComponent implements OnInit {
     });
 
     // Load recent orders
-    this.orderService.getOrders().subscribe(orders => {
+    this.procurementService.getAllOrders().subscribe(orders => {
+      this.totalOrders=orders.length
       this.recentOrders = orders.slice(0, 5);
+      console.log(this.recentOrders)
     });
 
     // Load low stock items

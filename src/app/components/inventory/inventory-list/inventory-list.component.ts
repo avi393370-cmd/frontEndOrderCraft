@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { InventoryService } from '../../../services/inventory.service';
 import { InventoryItem } from '../../../models/inventory.model';
+import { RawMaterialService } from '../../../services/raw-material.service';
 
 @Component({
   selector: 'app-inventory-list',
@@ -12,31 +13,37 @@ import { InventoryItem } from '../../../models/inventory.model';
   templateUrl: './inventory-list.component.html'
 })
 export class InventoryListComponent implements OnInit {
-  inventoryItems: InventoryItem[] = [];
-  filteredItems: InventoryItem[] = [];
+ 
+  filteredItems: any = [];
   searchTerm = '';
   selectedCategory = '';
   selectedStatus = '';
 
-  constructor(private inventoryService: InventoryService) {}
+  rawMaterials:any
+
+  constructor(private inventoryService: InventoryService,private rawMaterialService:RawMaterialService) {}
 
   ngOnInit(): void {
-    this.loadInventoryItems();
+    //this.loadInventoryItems();
+    this.loadRawMaterials()
   }
 
-  private loadInventoryItems(): void {
-    this.inventoryService.getInventoryItems().subscribe(items => {
-      this.inventoryItems = items;
-      this.filteredItems = items;
-    });
+ 
+
+  private loadRawMaterials():void{
+    this.rawMaterialService.getAllRawMaterials().subscribe(items=>{
+      this.rawMaterials=items;
+      this.filteredItems=items;
+      console.log(this.filteredItems)
+    })
   }
 
   applyFilter(): void {
-    this.filteredItems = this.inventoryItems.filter(item => {
+    this.filteredItems = this.rawMaterials.filter((item:any)=> {
       const matchesSearch =
         !this.searchTerm ||
-        item.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        item.sku.toLowerCase().includes(this.searchTerm.toLowerCase());
+        item.raw_material_name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        item.raw_material_id.toLowerCase().includes(this.searchTerm.toLowerCase());
 
       const matchesCategory = !this.selectedCategory || item.category.toLowerCase() === this.selectedCategory;
       const matchesStatus = !this.selectedStatus || item.status.toLowerCase() === this.selectedStatus;
@@ -49,15 +56,15 @@ export class InventoryListComponent implements OnInit {
     this.searchTerm = '';
     this.selectedCategory = '';
     this.selectedStatus = '';
-    this.filteredItems = this.inventoryItems;
+    this.filteredItems = this.rawMaterials;
   }
 
-  deleteItem(item: InventoryItem): void {
-    if (confirm(`Are you sure you want to delete ${item.name}?`)) {
-      this.inventoryService.deleteInventoryItem(item.id).subscribe({
+  deleteItem(id:number): void {
+    if (confirm(`Are you sure you want to delete ?`)) {
+      this.rawMaterialService.deleteRawMaterial(id).subscribe({
         next: () => {
           alert('Item deleted successfully');
-          this.loadInventoryItems();
+          this.loadRawMaterials();
         },
         error: () => {
           alert('Failed to delete item');
