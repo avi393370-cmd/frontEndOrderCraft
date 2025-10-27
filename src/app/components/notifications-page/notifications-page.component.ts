@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   templateUrl: './notifications-page.component.html',
-  styleUrl: './notifications-page.component.css'
+  styleUrls: ['./notifications-page.component.css']
 })
 export class NotificationsPageComponent {
 

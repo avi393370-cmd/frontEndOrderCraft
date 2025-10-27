@@ -263,7 +263,7 @@ export class DashboardComponent implements OnInit {
     this.procurementService.getAllOrders().subscribe(orders => {
       this.totalOrders=orders.length
       this.recentOrders = orders.slice(0, 5);
-      console.log(this.recentOrders)
+    
     });
 
     // Load low stock items

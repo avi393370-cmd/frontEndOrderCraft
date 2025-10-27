@@ -11,9 +11,10 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule, DatePipe } from '@angular/common';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
-
 import { ProcurementService } from '../../../services/procurement.service';
 import { OrderReturnModalComponent } from '../order-return-modal/order-return-modal.component';
+import { MatIcon } from '@angular/material/icon';
+import { TrackOrderComponent } from '../track-order/track-order.component';
 
 @Component({
   selector: 'app-view-order',
@@ -24,6 +25,8 @@ import { OrderReturnModalComponent } from '../order-return-modal/order-return-mo
     RouterModule,
     ReactiveFormsModule,
     OrderReturnModalComponent,
+    MatIcon,
+    TrackOrderComponent
   ],
   providers: [DatePipe],
   templateUrl: './order-list.component.html',
@@ -37,8 +40,6 @@ export class OrderListComponent {
   rawMaterials: any[] = [];
   allSuppliers: any[] = [];
 
-
-
   // Edit Modal controls
   editModalVisible = false;
   editingOrderId: number | null = null;
@@ -48,8 +49,9 @@ export class OrderListComponent {
   returnModalVisible = false;
   selectedOrder: any = null;
 
-    orderDetailsModalVisible = false;
-  
+
+
+  orderDetailsModalVisible = false;
 
   constructor(
     private fb: FormBuilder,
@@ -63,7 +65,8 @@ export class OrderListComponent {
     this.orderId = Number(this.route.snapshot.paramMap.get('id'));
     this.initializeFilterForm();
     this.fetchOrders();
-    this.fetchSuppliers(); // Fetch suppliers for edit modal
+    this.fetchSuppliers();
+    this.fetchProductsAndMaterials();
   }
 
   private initializeFilterForm(): void {
@@ -101,8 +104,32 @@ export class OrderListComponent {
     });
   }
 
+  private fetchProductsAndMaterials(): void {
+    // Fetch products for customer orders
+    this.procurementService.getAllProducts().subscribe({
+      next: (data: any) => {
+        this.products = data.map((product: any) => ({
+          id: product.productId,
+          name: product.productName
+        }));
+      },
+      error: (err: any) => console.error('Error fetching products:', err),
+    });
+
+    // Fetch raw materials for supplier orders
+    this.procurementService.getAllRawMaterials().subscribe({
+      next: (data: any) => {
+        this.rawMaterials = data.map((material: any) => ({
+          id: material.rawMaterialId || material.raw_material_id,
+          name: material.material_name || material.name
+        }));
+      },
+      error: (err: any) => console.error('Error fetching raw materials:', err),
+    });
+  }
+
   goToTrackOrder(id: number) {
-    this.router.navigate(['/track-order', id]);
+    this.router.navigate(['orders/track', id]);
   }
 
   toggleSort(): void {
@@ -119,19 +146,19 @@ export class OrderListComponent {
   }
 
   viewOrderDetails(order: any) {
-  this.selectedOrder = order;
-  this.orderDetailsModalVisible = true;
-}
+    this.selectedOrder = order;
+    this.orderDetailsModalVisible = true;
+  }
 
-closeOrderDetailsModal() {
-  this.orderDetailsModalVisible = false;
-  this.selectedOrder = null;
-}
+  closeOrderDetailsModal() {
+    this.orderDetailsModalVisible = false;
+    this.selectedOrder = null;
+  }
 
-getOrderTotal(items: any[]): number {
-  if (!items) return 0;
-  return items.reduce((total, item) => total + (item.cost || 0), 0);
-}
+  getOrderTotal(items: any[]): number {
+    if (!items) return 0;
+    return items.reduce((total, item) => total + (item.cost || 0), 0);
+  }
 
   onCancelOrder(orderId: number): void {
     const confirmed = confirm('Are you sure you want to cancel this order?');
@@ -185,32 +212,47 @@ getOrderTotal(items: any[]): number {
   }
 
   // =================
-  // Edit Modal Logic - FIXED
+  // Edit Modal Logic
   // =================
 
   openEditModal(order: any) {
     this.editModalVisible = true;
     this.editingOrderId = order.purchaseOrderId;
 
-    // Store the original order data for reference
-    const isCustomer = order.orderType === 'CUSTOMER';
+    const isCustomer = (order.orderType || order.ordertype) === 'CUSTOMER';
+
+    // Clear previous data
+    this.products = [];
+    this.rawMaterials = [];
 
     // Initialize products or raw materials based on order type
     if (isCustomer) {
       this.products = order.items
         .filter((item: any) => item.product)
-        .map((item: any) => item.product);
+        .map((item: any) => ({
+          id: item.product.productId,
+          name: item.product.productName || 'Unknown Product'
+        }));
     } else {
       this.rawMaterials = order.items
         .filter((item: any) => item.rawMaterial || item.rawmaterial)
-        .map((item: any) => item.rawMaterial || item.rawmaterial);
+        .map((item: any) => {
+          const material = item.rawMaterial || item.rawmaterial;
+          return {
+            id: material.rawMaterialId || material.raw_material_id,
+            name: material.material_name || material.name || 'Unknown Material'
+          };
+        });
     }
 
     this.orderForm = this.fb.group({
-      orderType: [{ value: order.orderType || order.ordertype, disabled: true }],
+      orderType: [{ 
+        value: order.orderType || order.ordertype || '', 
+        disabled: true 
+      }],
       orderDate: [{ value: order.orderDate, disabled: true }],
       expectedDelivery: [order.expectedDelivery, Validators.required],
-      supplierId: [order.supplier?.supplier_id || null, Validators.required],
+      supplierId: [order.supplier?.supplier_id || order.supplier?.id || null, Validators.required],
       deliveryStatus: [order.deliveryStatus, Validators.required],
       items: this.fb.array([])
     });
@@ -224,16 +266,36 @@ getOrderTotal(items: any[]): number {
     itemsFormArray.clear();
 
     items.forEach((item: any) => {
-      const productId = isCustomer 
-        ? item.product?.productId 
-        : (item.rawMaterial?.rawMaterialId || item.rawmaterial?.raw_material_id);
-      
+      let productId: number;
+      let productName: string;
+
+      if (isCustomer) {
+        if (item.product) {
+          productId = item.product.productId;
+          productName = item.product.productName || 'Unknown Product';
+        } else {
+          productId = 0;
+          productName = 'Unknown Product';
+        }
+      } else {
+        const material = item.rawMaterial || item.rawmaterial;
+        if (material) {
+          productId = material.rawMaterialId || material.raw_material_id;
+          productName = material.material_name || material.name || 'Unknown Material';
+        } else {
+          productId = 0;
+          productName = 'Unknown Material';
+        }
+      }
+
+      const unitPrice = item.unitPrice || (item.quantity > 0 ? item.cost / item.quantity : 0);
+
       itemsFormArray.push(
         this.fb.group({
           itemId: [item.itemId || item.orderItemId || null],
-          productId: [productId, Validators.required],
+          productId: [productId, [Validators.required, Validators.min(1)]],
           productName: [{ 
-            value: this.getProductName(item, isCustomer), 
+            value: productName, 
             disabled: true 
           }],
           quantity: [
@@ -242,34 +304,17 @@ getOrderTotal(items: any[]): number {
           ],
           unitPrice: [
             { 
-              value: item.unitPrice || this.calculateUnitPrice(item), 
+              value: unitPrice, 
               disabled: true 
             }
           ],
           cost: [
-            { 
-              value: item.cost, 
-              disabled: false 
-            }, 
+            item.cost, 
             [Validators.required, Validators.min(0)]
           ],
         })
       );
     });
-  }
-
-  private getProductName(item: any, isCustomer: boolean): string {
-    if (isCustomer && item.product) {
-      return item.product.productName || 'Unknown Product';
-    } else if (item.rawMaterial || item.rawmaterial) {
-      const material = item.rawMaterial || item.rawmaterial;
-      return material.material_name || material.name || 'Unknown Material';
-    }
-    return 'Unknown Item';
-  }
-
-  private calculateUnitPrice(item: any): number {
-    return item.quantity > 0 ? item.cost / item.quantity : 0;
   }
 
   closeEditModal() {
@@ -283,12 +328,14 @@ getOrderTotal(items: any[]): number {
     return this.orderForm.get('items') as FormArray;
   }
 
-    addItem() {
+  addItem() {
     const isCustomer = this.orderForm.get('orderType')?.value === 'CUSTOMER';
     this.items.push(
       this.fb.group({
-        productId: ['', [Validators.required, Validators.min(1)]], // same key used for both
+        productId: ['', [Validators.required, Validators.min(1)]],
+        productName: [{ value: '', disabled: true }],
         quantity: ['', [Validators.required, Validators.min(1)]],
+        unitPrice: [{ value: 0, disabled: true }],
         cost: ['', [Validators.required, Validators.min(0)]],
       })
     );
@@ -299,7 +346,6 @@ getOrderTotal(items: any[]): number {
       this.items.removeAt(idx);
     }
   }
-
 
   onQuantityChange(index: number): void {
     const itemGroup = this.items.at(index);
@@ -323,21 +369,25 @@ getOrderTotal(items: any[]): number {
 
     const itemsPayload = formValue.items.map((item: any) => {
       const payload: any = {
-        itemId: item.itemId || null,
         quantity: item.quantity,
         cost: item.cost,
       };
 
+      if (item.itemId) {
+        payload.itemId = item.itemId;
+      }
+
       if (isCustomer) {
         payload.product = { productId: item.productId };
       } else {
-        payload.rawMaterial = { rawMaterialId: item.productId };
+        payload.rawmaterial = { raw_material_id: item.productId };
       }
 
       return payload;
     });
 
     const payload = {
+      ordertype: formValue.orderType,
       orderDate: formValue.orderDate,
       expectedDelivery: formValue.expectedDelivery,
       deliveryStatus: formValue.deliveryStatus,
@@ -392,131 +442,130 @@ getOrderTotal(items: any[]): number {
       }
     });
   }
-// Remove both imports and use this native approach
-exportToExcel() {
-  try {
-    const filtered = this.orders;
-    let totalQuantity = 0;
-    let totalCost = 0;
 
-    const data = filtered.map((order: any) => {
-      let orderTotal = 0;
-      let orderQuantity = 0;
+  exportToExcel() {
+    try {
+      const filtered = this.orders;
+      let totalQuantity = 0;
+      let totalCost = 0;
 
-      order.items.forEach((item: any) => {
-        orderQuantity += item.quantity;
-        orderTotal += item.cost;
+      const data = filtered.map((order: any) => {
+        let orderTotal = 0;
+        let orderQuantity = 0;
+
+        order.items.forEach((item: any) => {
+          orderQuantity += item.quantity;
+          orderTotal += item.cost;
+        });
+
+        totalQuantity += orderQuantity;
+        totalCost += orderTotal;
+
+        return {
+          'Order ID': order.purchaseOrderId,
+          'Order Type': order.orderType || order.ordertype || 'N/A',
+          'Order Date': order.orderDate,
+          Status: order.deliveryStatus,
+          'Expected Delivery': order.expectedDelivery,
+          'Supplier ID': order.supplier?.supplier_id || '—',
+          'Supplier Name': this.getSupplierName(order.supplier),
+          Items: order.items
+            .map((i: any) => {
+              if (i.product) {
+                return `${i.product.productName} (x${i.quantity})`;
+              } else if (i.rawMaterial || i.rawmaterial) {
+                const material = i.rawMaterial || i.rawmaterial;
+                return `${material.material_name || material.name} (x${i.quantity})`;
+              } else {
+                return `Unknown Item (x${i.quantity})`;
+              }
+            })
+            .join(', '),
+          'Order Total (₹)': orderTotal.toFixed(2),
+        };
       });
 
-      totalQuantity += orderQuantity;
-      totalCost += orderTotal;
+      // Add summary row
+      data.push({
+        'Order ID': 'TOTAL',
+        'Order Type': '',
+        'Order Date': '',
+        Status: '',
+        'Expected Delivery': '',
+        'Supplier ID': '',
+        'Supplier Name': '',
+        Items: `Total Items: ${totalQuantity}`,
+        'Order Total (₹)': totalCost.toFixed(2),
+      });
 
-      return {
-        'Order ID': order.purchaseOrderId,
-        'Order Type': order.orderType || order.ordertype || 'N/A',
-        'Order Date': order.orderDate,
-        Status: order.deliveryStatus,
-        'Expected Delivery': order.expectedDelivery,
-        'Supplier ID': order.supplier?.supplier_id || '—',
-        'Supplier Name': order.supplier?.supplierName || order.supplier?.name || '—',
-        Items: order.items
-          .map((i: any) => {
-            if (i.product) {
-              return `${i.product.productName} (x${i.quantity})`;
-            } else if (i.rawMaterial || i.rawmaterial) {
-              const material = i.rawMaterial || i.rawmaterial;
-              return `${material.material_name || material.name} (x${i.quantity})`;
-            } else {
-              return `Unknown Item (x${i.quantity})`;
-            }
-          })
-          .join(', '),
-        'Order Total (₹)': orderTotal.toFixed(2),
-      };
-    });
+      // Convert to CSV as fallback
+      this.exportToCSV(data);
+      
+    } catch (error) {
+      console.error('Error exporting data:', error);
+      alert('❌ Failed to export data.');
+    }
+  }
 
-    // Add summary row
-    data.push({
-      'Order ID': 'TOTAL',
-      'Order Type': '',
-      'Order Date': '',
-      Status: '',
-      'Expected Delivery': '',
-      'Supplier ID': '',
-      'Supplier Name': '',
-      Items: `Total Items: ${totalQuantity}`,
-      'Order Total (₹)': totalCost.toFixed(2),
-    });
+  private exportToCSV(data?: any[]) {
+    if (!data) {
+      data = this.orders.map((order: any) => {
+        let orderTotal = 0;
+        let orderQuantity = 0;
 
-    // Convert to CSV as fallback
-    this.exportToCSV(data);
+        order.items.forEach((item: any) => {
+          orderQuantity += item.quantity;
+          orderTotal += item.cost;
+        });
+
+        return {
+          'Order ID': order.purchaseOrderId,
+          'Order Type': order.orderType || order.ordertype || 'N/A',
+          'Order Date': order.orderDate,
+          Status: order.deliveryStatus,
+          'Expected Delivery': order.expectedDelivery,
+          'Supplier ID': order.supplier?.supplier_id || '—',
+          'Items': order.items
+            .map((i: any) => {
+              if (i.product) {
+                return `${i.product.productName} (x${i.quantity})`;
+              } else if (i.rawMaterial || i.rawmaterial) {
+                const material = i.rawMaterial || i.rawmaterial;
+                return `${material.material_name || material.name} (x${i.quantity})`;
+              } else {
+                return `Unknown Item (x${i.quantity})`;
+              }
+            })
+            .join('; '),
+          'Order Total (₹)': orderTotal.toFixed(2),
+        };
+      });
+    }
+
+    const headers = Object.keys(data[0]);
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => 
+        headers.map(header => {
+          const value = row[header];
+          return `"${String(value || '').replace(/"/g, '""')}"`;
+        }).join(',')
+      )
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
     
-  } catch (error) {
-    console.error('Error exporting data:', error);
-    alert('❌ Failed to export data.');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `orders-report-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
-}
-
-private exportToCSV(data?: any[]) {
-  if (!data) {
-    data = this.orders.map((order: any) => {
-      let orderTotal = 0;
-      let orderQuantity = 0;
-
-      order.items.forEach((item: any) => {
-        orderQuantity += item.quantity;
-        orderTotal += item.cost;
-      });
-
-      return {
-        'Order ID': order.purchaseOrderId,
-        'Order Type': order.orderType || order.ordertype || 'N/A',
-        'Order Date': order.orderDate,
-        Status: order.deliveryStatus,
-        'Expected Delivery': order.expectedDelivery,
-        'Supplier ID': order.supplier?.supplier_id || '—',
-        'Items': order.items
-          .map((i: any) => {
-            if (i.product) {
-              return `${i.product.productName} (x${i.quantity})`;
-            } else if (i.rawMaterial || i.rawmaterial) {
-              const material = i.rawMaterial || i.rawmaterial;
-              return `${material.material_name || material.name} (x${i.quantity})`;
-            } else {
-              return `Unknown Item (x${i.quantity})`;
-            }
-          })
-          .join('; '),
-        'Order Total (₹)': orderTotal.toFixed(2),
-      };
-    });
-  }
-
-  const headers = Object.keys(data[0]);
-  const csvContent = [
-    headers.join(','),
-    ...data.map(row => 
-      headers.map(header => {
-        const value = row[header];
-        // Handle values that might contain commas
-        return `"${String(value || '').replace(/"/g, '""')}"`;
-      }).join(',')
-    )
-  ].join('\n');
-
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  
-  link.setAttribute('href', url);
-  link.setAttribute('download', `orders-report-${new Date().toISOString().split('T')[0]}.csv`);
-  link.style.visibility = 'hidden';
-  
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
 
   // Return Modal Methods
   openReturnModal(order: any) {
@@ -544,10 +593,13 @@ private exportToCSV(data?: any[]) {
   }
 
   // Helper method for template
-  getSupplierName(supplierId: number): string {
-    const supplier = this.allSuppliers.find(s => s.id === supplierId || s.supplier_id === supplierId);
-    return supplier?.name || supplier?.supplierName || 'Unknown Supplier';
+  getSupplierName(supplier: any): string {
+    if (!supplier) return 'Unknown Supplier';
+    
+    if (supplier.supplierName) return supplier.supplierName;
+    if (supplier.name) return supplier.name;
+    if (supplier.supplier_name) return supplier.supplier_name;
+    
+    return 'Unknown Supplier';
   }
-
-
 }

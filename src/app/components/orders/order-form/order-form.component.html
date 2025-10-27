@@ -107,6 +107,11 @@
     <div class="border-t pt-4">
       <h3 class="text-lg font-semibold mb-3">Order Items</h3>
       
+      <!-- Items validation message -->
+      <div *ngIf="isItemsArrayInvalid()" class="text-red-500 text-sm mb-3">
+        At least one valid item is required
+      </div>
+      
       <div formArrayName="items" class="space-y-4">
         <div
           *ngFor="let item of items.controls; let i = index"
@@ -123,6 +128,7 @@
               formControlName="productId"
               class="w-full border p-2 rounded"
               (change)="onProductSelect(i)"
+              [class.border-red-500]="item.get('productId')?.invalid && item.get('productId')?.touched"
             >
               <option [ngValue]="null">Select Product</option>
               <option *ngFor="let product of products" [ngValue]="product.id">
@@ -135,16 +141,22 @@
                 formControlName="rawMaterialId"
                 class="w-full border p-2 rounded"
                 (change)="onRawMaterialSelect(i)"
+                [class.border-red-500]="item.get('rawMaterialId')?.invalid && item.get('rawMaterialId')?.touched"
               >
                 <option [ngValue]="null">Select Raw Material</option>
                 <option
                   *ngFor="let material of rawMaterials"
                   [ngValue]="material.id"
                 >
-                  {{ material.name }} (${{ material.price }})
+                  {{ material.name }} ({{ material.price | currency:'INR'}})
                 </option>
               </select>
             </ng-template>
+            <div *ngIf="(item.get('productId')?.invalid && item.get('productId')?.touched) || 
+                        (item.get('rawMaterialId')?.invalid && item.get('rawMaterialId')?.touched)" 
+                 class="text-red-500 text-sm mt-1">
+              {{ isCustomerOrder() ? "Product" : "Raw Material" }} is required
+            </div>
           </div>
 
           <!-- Quantity -->
@@ -156,7 +168,12 @@
               class="w-full border p-2 rounded"
               (input)="onQuantityChange(i)"
               min="1"
+              [class.border-red-500]="item.get('quantity')?.invalid && item.get('quantity')?.touched"
             />
+            <div *ngIf="item.get('quantity')?.invalid && item.get('quantity')?.touched" 
+                 class="text-red-500 text-sm mt-1">
+              Quantity must be at least 1
+            </div>
           </div>
 
           <!-- Unit Price -->
@@ -210,7 +227,7 @@
     <!-- Total Amount and Submit -->
     <div class="border-t pt-4 flex justify-between items-center">
       <div class="text-lg font-semibold">
-        Total Amount: ${{ totalAmount | number:'1.2-2' }}
+        Total Amount: {{ totalAmount | number:'1.2-2' | currency:'INR' }}
       </div>
       
       <button

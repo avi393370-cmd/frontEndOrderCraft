@@ -7,40 +7,38 @@ export const roleGuard: CanActivateFn = (route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  // Check if user is authenticated first
-  if (!auth.isAuthenticated()) {
-    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
-  }
-
+  // Get current user - authGuard already ensured authentication
   const currentUser = auth.getCurrentUser();
 
-  // Not logged in → send to login and remember where to come back
+  // This should not happen if authGuard ran first, but as safety check
   if (!currentUser) {
-    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+    console.error('RoleGuard: User should be authenticated at this point');
+    return router.createUrlTree(['/access-denied']);
   }
 
   const requiredRoles = route.data?.['roles'] as string[] | undefined;
 
-  // Logged in but missing role → send to login (instead of dashboard)
-  if (requiredRoles?.length) {
-    const userRole = currentUser.role?.roleName.toLowerCase().replace("role_","");
-    
-    if (!userRole) {
-      console.warn('User has no role assigned');
-      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url, error: 'no_role' } });
-    }
-
-    // Check if user has any of the required roles
-    const hasRequiredRole = requiredRoles.some(requiredRole => 
-      userRole.toLowerCase() === requiredRole.toLowerCase()
-    );
-
-    if (!hasRequiredRole) {
-      console.warn(`Access denied. Required: ${requiredRoles.join(', ')}, User has: ${userRole}`);
-      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url, error: 'insufficient_permissions' } });
-    }
+  // If no roles specified, allow access
+  if (!requiredRoles?.length) {
+    return true;
   }
 
-  // All good
+  const userRole = currentUser.role?.roleName.toLowerCase().replace("role_", "");
+  
+  if (!userRole) {
+    console.warn('User has no role assigned');
+    return router.createUrlTree(['/access-denied']);
+  }
+
+  // Check if user has any of the required roles
+  const hasRequiredRole = requiredRoles.some(requiredRole => 
+    userRole.toLowerCase() === requiredRole.toLowerCase()
+  );
+
+  if (!hasRequiredRole) {
+    console.warn(`Access denied. Required: ${requiredRoles.join(', ')}, User has: ${userRole}`);
+    return router.createUrlTree(['/access-denied']);
+  }
+
   return true;
 };

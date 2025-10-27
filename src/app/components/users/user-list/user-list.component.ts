@@ -315,11 +315,11 @@ export class UserListComponent implements OnInit {
   }
 
   getAdminUsersCount(): number {
-    return this.users.filter(u => u.role?.roleName === 'ROLE_ADMIN').length;
+    return this.users.filter(u => u.role?.roleName === 'ADMIN').length;
   }
 
   getLockedUsersCount(): number {
-    return this.users.filter(u => u.accountLockedUntil).length;
+    return this.users.filter(u => !u.isActive).length;
   }
 
   getRoleDisplayName(roleName: string): string {

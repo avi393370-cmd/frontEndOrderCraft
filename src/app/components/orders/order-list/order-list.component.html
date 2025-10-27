@@ -84,6 +84,13 @@
         <span class="material-icons text-sm">table_chart</span>
         Export to Excel
       </button>
+
+      <button type="button"
+        routerLink="/orders/add" 
+        class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition shadow-sm">
+        <span class="material-icons text-sm">shopping_cart</span>
+        Create Order
+      </button>
     </div>
   </form>
 
@@ -127,7 +134,7 @@
                   </p>
                   <p class="flex items-center gap-2">
                     <span class="material-icons text-indigo-500 text-sm">local_shipping</span>
-                    <span>Supplier: {{ getSupplierName(order.supplier?.supplierId) }}</span>
+                    <span>Supplier: {{ getSupplierName(order.supplier) }}</span>
                   </p>
                 </div>
               </div>
@@ -140,7 +147,7 @@
                   <p class="font-medium mb-1">Items Summary:</p>
                   <p>{{ order.items.length }} item(s) in this order</p>
                   <p class="text-indigo-600 font-semibold mt-1">
-                    Total: ${{ getOrderTotal(order.items).toFixed(2) }}
+                    Total: {{ getOrderTotal(order.items).toFixed(2) | currency:'INR' }}
                   </p>
                 </div>
                 <button
@@ -187,70 +194,96 @@
             </td>
 
             <!-- Actions Column -->
-            <td class="px-6 py-4 whitespace-nowrap">
-              <div class="flex flex-col gap-2">
-                <!-- Cancel Button -->
-                <button
-                  *ngIf="
-                    order.deliveryStatus !== 'DELIVERED' &&
-                    order.deliveryStatus !== 'CANCELLED' &&
-                    order.deliveryStatus !== 'RETURNED'
-                  "
-                  (click)="onCancelOrder(order.purchaseOrderId); $event.stopPropagation()"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-red-500 text-white text-xs font-medium shadow-sm hover:bg-red-600 transition-all duration-200"
-                >
-                  <span class="material-icons text-sm">cancel</span>
-                  Cancel
-                </button>
+<td class="px-6 py-4 whitespace-nowrap">
+  <div class="flex flex-col gap-2">
+    <!-- Track Button -->
+    <button 
+      (click)="goToTrackOrder(order.purchaseOrderId)"
+      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-indigo-500  shadow-sm hover:bg-indigo-600 hover:text-white transition-all duration-200 relative group"
+      title="Track Order"
+    >
+      <span class="material-icons text-sm">visibility</span>
+      <span class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-indigo-700 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10">
+        Track
+      </span>
+    </button>
 
-                <!-- Invoice Button -->
-                <button
-                  *ngIf="order.deliveryStatus === 'DELIVERED'"
-                  (click)="downloadInvoicePdf(order.purchaseOrderId); $event.stopPropagation()"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-indigo-600 text-white text-xs font-medium shadow-sm hover:bg-indigo-700 transition-all duration-200"
-                >
-                  <span class="material-icons text-sm">receipt</span>
-                  Invoice
-                </button>
+    <!-- Edit Button -->
+    <button
+      *ngIf="
+        order.deliveryStatus !== 'CANCELLED' &&
+        order.deliveryStatus !== 'RETURNED' &&
+        order.deliveryStatus !== 'DELIVERED'
+      "
+      (click)="openEditModal(order); $event.stopPropagation()"
+      class="inline-flex items-center justify-center w-8 h-8 rounded-md  text-indigo-500 shadow-sm hover:bg-indigo-600 hover:text-white transition-all duration-200 relative group"
+      title="Edit Order"
+    >
+      <span class="material-icons text-sm">edit</span>
+      <span class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-indigo-700 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10">
+        Edit
+      </span>
+    </button>
 
-                <!-- Return Button -->
-                <button
-                  *ngIf="
-                    order.deliveryStatus === 'DELIVERED' &&
-                    order.ordertype === 'CUSTOMER'
-                  "
-                  (click)="openReturnModal(order); $event.stopPropagation()"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-orange-500 text-white text-xs font-medium shadow-sm hover:bg-orange-600 transition-all duration-200"
-                >
-                  <span class="material-icons text-sm">assignment_return</span>
-                  Return
-                </button>
+    <!-- Cancel Button -->
+    <button
+      *ngIf="
+        order.deliveryStatus !== 'DELIVERED' &&
+        order.deliveryStatus !== 'CANCELLED' &&
+        order.deliveryStatus !== 'RETURNED'
+      "
+      (click)="onCancelOrder(order.purchaseOrderId); $event.stopPropagation()"
+      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-indigo-500 hover:text-white shadow-sm hover:bg-indigo-600  transition-all duration-200 relative group"
+      title="Cancel Order"
+    >
+      <span class="material-icons text-sm">cancel</span>
+      <span class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-indigo-700 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10">
+        Cancel
+      </span>
+    </button>
 
-                <!-- Edit Button -->
-                <button
-                  *ngIf="
-                    order.deliveryStatus !== 'CANCELLED' &&
-                    order.deliveryStatus !== 'RETURNED' &&
-                    order.deliveryStatus !== 'DELIVERED'
-                  "
-                  [title]="'Edit order #' + order.purchaseOrderId"
-                  (click)="openEditModal(order); $event.stopPropagation()"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-yellow-500 text-white text-xs font-medium shadow-sm hover:bg-yellow-600 transition-all duration-200"
-                >
-                  <span class="material-icons text-sm">edit</span>
-                  Edit
-                </button>
+    <!-- Invoice Button -->
+    <button
+      *ngIf="order.deliveryStatus === 'DELIVERED'"
+      (click)="downloadInvoicePdf(order.purchaseOrderId); $event.stopPropagation()"
+      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-indigo-500 hover:text-white shadow-sm hover:bg-indigo-600 transition-all duration-200 relative group"
+      title="Download Invoice"
+    >
+      <span class="material-icons text-sm">receipt</span>
+      <span class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-indigo-700 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10">
+        Invoice
+      </span>
+    </button>
 
-                <!-- Delete Button -->
-                <button
-                  (click)="deleteOrder(order.purchaseOrderId); $event.stopPropagation()"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-red-600 text-white text-xs font-medium shadow-sm hover:bg-red-700 transition-all duration-200"
-                >
-                  <span class="material-icons text-sm">delete</span>
-                  Delete
-                </button>
-              </div>
-            </td>
+    <!-- Return Button -->
+    <button
+      *ngIf="
+        order.deliveryStatus === 'DELIVERED' &&
+        (order.orderType === 'CUSTOMER' || order.ordertype === 'SUPPLIER')
+      "
+      (click)="openReturnModal(order); $event.stopPropagation()"
+      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-indigo-500 hover:text-white shadow-sm hover:bg-indigo-600 transition-all duration-200 relative group"
+      title="Return Order"
+    >
+      <span class="material-icons text-sm">assignment_return</span>
+      <span class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-indigo-700 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10">
+        Return
+      </span>
+    </button>
+
+    <!-- Delete Button -->
+    <button
+      (click)="deleteOrder(order.purchaseOrderId); $event.stopPropagation()"
+      class="inline-flex items-center justify-center w-8 h-8 rounded-md text-indigo-500 hover:text-white shadow-sm hover:bg-indigo-600 transition-all duration-200 relative group"
+      title="Delete Order"
+    >
+      <span class="material-icons text-sm">delete</span>
+      <span class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-indigo-700 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none z-10">
+        Delete
+      </span>
+    </button>
+  </div>
+</td>
           </tr>
         </tbody>
       </table>
@@ -325,19 +358,19 @@
           <tbody class="bg-white divide-y divide-gray-200">
             <tr *ngFor="let item of selectedOrder?.items" class="hover:bg-gray-50 transition">
               <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
-                {{ item.product?.productName || item.rawmaterial?.material_name || 'Unknown Item' }}
+                {{ item.product?.productName || item.rawmaterial?.material_name || item.rawMaterial?.name || 'Unknown Item' }}
               </td>
               <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
-                {{ item.product?.productId || item.rawmaterial?.raw_material_id }}
+                {{ item.product?.productId || item.rawmaterial?.raw_material_id || item.rawMaterial?.rawMaterialId }}
               </td>
               <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
                 {{ item.quantity }}
               </td>
               <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                ${{ (item.cost / item.quantity).toFixed(2) }}
+                {{ (item.cost / item.quantity).toFixed(2) | currency:'INR'}}
               </td>
               <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-green-600">
-                ${{ item.cost.toFixed(2) }}
+                {{ item.cost.toFixed(2) | currency:'INR' }}
               </td>
             </tr>
           </tbody>
@@ -345,7 +378,7 @@
             <tr>
               <td colspan="4" class="px-4 py-3 text-sm font-semibold text-gray-900 text-right">Order Total:</td>
               <td class="px-4 py-3 text-sm font-bold text-indigo-600">
-                ${{ getOrderTotal(selectedOrder?.items).toFixed(2) }}
+                {{ getOrderTotal(selectedOrder?.items).toFixed(2) | currency:'INR'}}
               </td>
             </tr>
           </tfoot>
@@ -471,18 +504,22 @@
                 class="w-full border border-gray-300 p-2 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
                 [disabled]="!!item.get('itemId')?.value"
               >
-                <option value="">
-                  Select {{ isCustomerOrder() ? "Product" : "Raw Material" }}
-                </option>
-                <option
-                  *ngFor="
-                    let option of isCustomerOrder() ? products : rawMaterials
-                  "
-                  [value]="option.id"
-                >
-                  {{ option.name }}
-                </option>
+                <option value="">Select {{ isCustomerOrder() ? "Product" : "Raw Material" }}</option>
+                <ng-container *ngIf="isCustomerOrder(); else rawMaterialsTemplate">
+                  <option *ngFor="let product of products" [value]="product.id">
+                    {{ product.name }}
+                  </option>
+                </ng-container>
+                <ng-template #rawMaterialsTemplate>
+                  <option *ngFor="let material of rawMaterials" [value]="material.id">
+                    {{ material.name }}
+                  </option>
+                </ng-template>
               </select>
+              
+              <!-- Display current selection -->
+              <div *ngIf="item.get('productName')?.value" class="text-sm text-gray-600 mt-1">
+              </div>
             </div>
 
             <!-- Quantity -->
@@ -577,3 +614,7 @@
   (closed)="closeReturnModal()"
   (submitted)="submitReturnOrder($event)"
 ></app-order-return-modal>
+
+
+
+

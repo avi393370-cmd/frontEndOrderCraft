@@ -1,0 +1,202 @@
+<div
+  class="max-w-5xl mx-auto mt-10 p-6 bg-white shadow-2xl rounded-xl"
+  [ngClass]="{ 'opacity-60': orderDetails?.deliveryStatus === 'CANCELLED' || orderDetails?.deliveryStatus === 'RETURNED' }"
+>
+  <!-- Back Button -->
+  <div class="mb-6">
+    <button
+      class="cursor-pointer flex items-center gap-2 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-md shadow transition"
+      (click)="goBack()"
+    >
+      ← Back to Orders
+    </button>
+  </div>
+
+  <!-- Page Title -->
+  <h2 class="text-2xl font-bold text-center text-blue-800 mb-8">
+    🛒 Tracking Order #{{ orderDetails?.purchaseOrderId }}
+  </h2>
+
+  <!-- Cancelled Message -->
+  <div
+    *ngIf="orderDetails?.deliveryStatus === 'CANCELLED'"
+    class="text-center text-red-600 font-semibold text-lg mb-6"
+  >
+    ❌ This order was cancelled and is no longer being tracked.
+  </div>
+
+   <!-- Returned Message -->
+  <div
+    *ngIf="orderDetails?.deliveryStatus === 'RETURNED'"
+    class="text-center text-red-600 font-semibold text-lg mb-6"
+  >
+    ❌ This order was returned and is no longer being tracked.
+  </div>
+
+  <!-- Tracking Steps -->
+  <div
+    class="flex items-center justify-between mb-10 relative"
+    *ngIf="orderDetails?.deliveryStatus !== 'CANCELLED' && orderDetails?.deliveryStatus !== 'RETURNED'"
+  >
+    <ng-container *ngFor="let step of trackingStages; let i = index">
+      <div class="flex flex-col items-center w-1/5 relative z-10 text-center">
+        <div
+          class="w-10 h-10 rounded-full flex items-center justify-center mb-2"
+          [ngClass]="{
+            'bg-green-600 text-white': i <= currentStepIndex,
+            'bg-gray-300 text-gray-700': i > currentStepIndex
+          }"
+        >
+          {{ i + 1 }}
+        </div>
+        <span class="text-sm font-medium text-gray-800">{{ step }}</span>
+      </div>
+
+      <!-- Progress Line -->
+      <div
+        *ngIf="i < trackingStages.length - 1"
+        class="absolute top-5 left-[12.5%] w-[75%] h-1 bg-gray-300 z-0"
+      >
+        <div
+          class="h-1 bg-green-500 transition-all duration-500 ease-in"
+          [style.width.%]="
+            (currentStepIndex / (trackingStages.length - 1)) * 100
+          "
+        ></div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Status Section -->
+  <div
+    class="text-center text-gray-600 mb-8"
+    *ngIf="orderDetails?.deliveryStatus !== 'CANCELLED' && orderDetails?.deliveryStatus !== 'RETURNED'"
+  >
+    <p *ngIf="currentStepIndex < trackingStages.length - 1">
+      Estimated delivery:
+      <strong>{{ orderDetails?.expectedDelivery | date }}</strong>
+    </p>
+    <p
+      *ngIf="currentStepIndex === trackingStages.length - 1"
+      class="text-green-600 font-semibold"
+    >
+      🎉 Order Delivered Successfully!
+    </p>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="bg-gray-50 p-6 rounded-lg shadow-inner text-sm text-gray-700">
+    <h3 class="text-lg font-semibold text-blue-700 mb-4">📃 Order Summary</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <p><strong>Order ID:</strong> {{ orderDetails?.purchaseOrderId }}</p>
+        <p><strong>Order Date:</strong> {{ orderDetails?.orderDate | date }}</p>
+      </div>
+      <div>
+        <p *ngIf="orderDetails?.deliveryStatus === 'DELIVERED'">
+          Delivered on:
+          <strong>
+            {{
+              trackingDetails?.deliveredDate ||
+              orderDetails?.expectedDelivery | date
+            }}
+          </strong>
+        </p>
+        <p *ngIf="orderDetails?.deliveryStatus !== 'DELIVERED'">
+          Estimated delivery:
+          <strong>{{ orderDetails?.expectedDelivery | date }}</strong>
+        </p>
+        <p>
+          <strong>Status:</strong> {{ orderDetails?.deliveryStatus }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Download Invoice Button -->
+    <div class="flex justify-end mt-6">
+      <button
+        (click)="downloadInvoicePdf()"
+        [disabled]="orderDetails?.deliveryStatus === 'CANCELLED' || orderDetails?.deliveryStatus === 'RETURNED'"
+        class="inline-flex items-center gap-2 px-6 py-2 rounded-md bg-indigo-600 text-white font-semibold shadow-md hover:bg-indigo-500 hover:shadow-lg transition disabled:opacity-50"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 4v16m8-8H4"
+          />
+        </svg>
+        Download Invoice
+      </button>
+    </div>
+
+    <!-- Ordered Items -->
+    <div *ngIf="orderDetails?.items?.length" class="mt-6">
+      <h4 class="font-semibold text-gray-800 mb-2">🛍 Items:</h4>
+      <div class="overflow-x-auto">
+        <table
+          class="min-w-full table-auto border border-gray-300 rounded-md text-sm"
+        >
+          <thead class="bg-blue-100 text-blue-800">
+            <tr>
+              <th class="px-4 py-2 border">Product ID</th>
+              <th class="px-4 py-2 border">Product Name</th>
+              <th class="px-4 py-2 border">Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let item of orderDetails.items"
+              class="hover:bg-gray-100"
+            >
+              <td class="border px-4 py-2 text-center">
+                {{ item.itemId || item.rawmaterial?.raw_material_id}}
+              </td>
+              <td class="border px-4 py-2 text-center">
+                {{ item.product || item.rawmaterial?.material_name }}
+              </td>
+              <td class="border px-4 py-2 text-center">{{ item.quantity }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Delivery Tracking Details -->
+    <div
+      *ngIf="trackingDetails && orderDetails?.deliveryStatus !== 'CANCELLED' && orderDetails?.deliveryStatus !== 'RETURNED'"
+      class="mt-8 bg-white p-6 rounded shadow"
+    >
+      <h3 class="text-lg font-semibold text-blue-700 mb-4">
+        🚚 Delivery Tracking Info
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
+        <p>
+          <strong>Carrier:</strong>
+          {{ trackingDetails.carrier || 'Not Assigned' }}
+        </p>
+        <p>
+          <strong>Tracking Number:</strong>
+          {{ trackingDetails.trackingNumber }}
+        </p>
+        <p><strong>Status:</strong> {{ trackingDetails.status }}</p>
+        <p *ngIf="trackingDetails.shippedDate">
+          <strong>Shipped On:</strong>
+          {{ trackingDetails.shippedDate | date }}
+        </p>
+        <p *ngIf="trackingDetails.deliveredDate">
+          <strong>Delivered On:</strong>
+          {{ trackingDetails.deliveredDate | date }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

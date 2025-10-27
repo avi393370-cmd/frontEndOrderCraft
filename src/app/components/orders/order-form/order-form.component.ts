@@ -6,7 +6,6 @@ import {
   Validators,
   FormsModule,
   ReactiveFormsModule,
-  AbstractControl,
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -49,18 +48,23 @@ export class OrderFormComponent implements OnInit {
   ngOnInit(): void {
     this.fetchDropdownData();
     this.addItem();
+    
+    // Calculate total amount when form changes
+    this.orderForm.valueChanges.subscribe(() => {
+     this.calculateTotalAmount();
+    });
   }
 
   private createOrderForm(): FormGroup {
     return this.fb.group(
       {
-        orderType: ['', Validators.required],
+        orderType: ['', Validators.required], // Fixed: changed from ordertype to orderType
         customerId: [''],
         supplierId: [null, [Validators.required, Validators.min(1)]],
         orderDate: ['', Validators.required],
         expectedDelivery: ['', Validators.required],
         deliveryStatus: ['PENDING', Validators.required],
-        items: this.fb.array([]),
+        items: this.fb.array([], Validators.required),
       },
       { validators: DeliveryAfterOrderValidator }
     );
@@ -98,7 +102,7 @@ export class OrderFormComponent implements OnInit {
     return this.fb.group({
       quantity: [1, [Validators.required, Validators.min(1)]],
       cost: [{ value: 0, disabled: false }, [Validators.required, Validators.min(0)]],
-      unitPrice: [0],
+      unitPrice: [{ value: 0, disabled: false }],
       productId: [null],
       rawMaterialId: [null],
     });
@@ -118,50 +122,48 @@ export class OrderFormComponent implements OnInit {
   private fetchDropdownData(): void {
     // Fetch products
     this.procurementService.getAllProducts().subscribe({
-      next: (data:any) => {
+      next: (data: any) => {
         this.products = data.map((p: any) => ({
           id: p.productId,
           name: p.productName,
           productUnitPrice: p.productUnitPrice || 0,
         }));
       },
-      error: (error:any) => console.error('Error fetching products:', error)
+      error: (error: any) => console.error('Error fetching products:', error)
     });
 
     // Fetch raw materials
     this.procurementService.getAllRawMaterials().subscribe({
-      next: (data:any) => {
+      next: (data: any) => {
         this.rawMaterials = data.map((r: any) => ({
-          id: r.raw_material_id,
-          name: r.material_name,
+          id: r.rawMaterialId || r.raw_material_id,
+          name: r.material_name || r.name,
           price: r.price || 0,
         }));
       },
-      error: (error:any) => console.error('Error fetching raw materials:', error)
+      error: (error: any) => console.error('Error fetching raw materials:', error)
     });
 
     // Fetch customers
     this.procurementService.getAllCustomers().subscribe({
-      next: (data:any) => {
+      next: (data: any) => {
         this.customers = data.map((c: any) => ({
           id: c.cust_id,
           name: c.cust_name,
         }));
       },
-      error: (error:any) => console.error('Error fetching customers:', error)
+      error: (error: any) => console.error('Error fetching customers:', error)
     });
 
-    // Fetch suppliers - FIXED: Check the actual API response structure
+    // Fetch suppliers
     this.procurementService.getAllSuppliers().subscribe({
-      next: (data:any) => {
-        console.log('Suppliers API Response:', data); // Debug log
+      next: (data: any) => {
         this.suppliers = data.map((s: any) => ({
-          id: s.supplierId || s.supplier_id, // Try both possible property names
+          id: s.supplierId || s.supplier_id,
           name: s.supplierName || s.supplier_name || s.name,
         }));
-        console.log('Mapped Suppliers:', this.suppliers); // Debug log
       },
-      error: (error:any) => console.error('Error fetching suppliers:', error)
+      error: (error: any) => console.error('Error fetching suppliers:', error)
     });
   }
 
@@ -170,7 +172,10 @@ export class OrderFormComponent implements OnInit {
     const productId = itemGroup.get('productId')?.value;
 
     const selectedProduct = this.products.find(p => p.id === productId);
-    this.updateItemPrice(itemGroup, selectedProduct?.productUnitPrice);
+    if (selectedProduct) {
+      itemGroup.get('unitPrice')?.setValue(selectedProduct.productUnitPrice);
+      this.updateItemCost(itemGroup);
+    }
   }
 
   onRawMaterialSelect(index: number): void {
@@ -178,12 +183,10 @@ export class OrderFormComponent implements OnInit {
     const rawMaterialId = itemGroup.get('rawMaterialId')?.value;
 
     const selectedMaterial = this.rawMaterials.find(r => r.id === rawMaterialId);
-    this.updateItemPrice(itemGroup, selectedMaterial?.price);
-  }
-
-  private updateItemPrice(itemGroup: FormGroup, unitPrice: number = 0): void {
-    itemGroup.get('unitPrice')?.setValue(unitPrice);
-    this.updateItemCost(itemGroup);
+    if (selectedMaterial) {
+      itemGroup.get('unitPrice')?.setValue(selectedMaterial.price);
+      this.updateItemCost(itemGroup);
+    }
   }
 
   onQuantityChange(index: number): void {
@@ -192,16 +195,16 @@ export class OrderFormComponent implements OnInit {
   }
 
   private updateItemCost(itemGroup: FormGroup): void {
-    const quantity = itemGroup.get('quantity')?.value || 1;
+    const quantity = itemGroup.get('quantity')?.value || 0;
     const unitPrice = itemGroup.get('unitPrice')?.value || 0;
     const cost = quantity * unitPrice;
     
-    itemGroup.get('cost')?.setValue(cost, { emitEvent: false });
+    itemGroup.get('cost')?.setValue(cost);
     this.calculateTotalAmount();
   }
 
-  private calculateTotalAmount(): void {
-    const items = this.orderForm.value.items || [];
+  private calculateTotalAmount(): void{
+    const items = this.items.getRawValue();
     this.totalAmount = items.reduce((sum: number, item: any) => {
       return sum + (Number(item.cost) || 0);
     }, 0);
@@ -218,7 +221,7 @@ export class OrderFormComponent implements OnInit {
         this.resetForm();
         this.pendingPayload = null;
       },
-      error: (error:any) => {
+      error: (error: any) => {
         console.error('Error creating order:', error);
         alert('❌ Error creating order');
         this.pendingPayload = null;
@@ -235,23 +238,36 @@ export class OrderFormComponent implements OnInit {
   submitOrder(): void {
     if (this.orderForm.invalid) {
       this.markFormGroupTouched(this.orderForm);
+      alert('Please fill all required fields correctly.');
       return;
     }
 
-    this.calculateTotalAmount();
-
-    const formValue = this.orderForm.getRawValue(); // Use getRawValue() to include disabled controls
+    const formValue = this.orderForm.getRawValue();
     const isCustomer = formValue.orderType === 'CUSTOMER';
 
-    const itemsPayload = formValue.items.map((item: any) => {
+    // Validate items
+    const validItems = formValue.items.filter((item: any) => {
+      if (isCustomer) {
+        return item.productId && item.quantity > 0;
+      } else {
+        return item.rawMaterialId && item.quantity > 0;
+      }
+    });
+
+    if (validItems.length === 0) {
+      alert('Please add at least one valid item to the order.');
+      return;
+    }
+
+    const itemsPayload = validItems.map((item: any) => {
       const payload: any = {
         quantity: item.quantity,
         cost: item.cost,
       };
 
-      if (isCustomer && item.productId) {
+      if (isCustomer) {
         payload.product = { productId: item.productId };
-      } else if (!isCustomer && item.rawMaterialId) {
+      } else {
         payload.rawmaterial = { raw_material_id: item.rawMaterialId };
       }
 
@@ -259,18 +275,19 @@ export class OrderFormComponent implements OnInit {
     });
 
     const payload: any = {
-      ordertype: formValue.orderType,
+      ordertype: formValue.orderType, // Backend expects lowercase
       orderDate: formValue.orderDate,
       expectedDelivery: formValue.expectedDelivery,
       deliveryStatus: formValue.deliveryStatus,
-      items: itemsPayload,
       supplier: { supplier_id: formValue.supplierId },
+      items: itemsPayload,
     };
 
-    if (isCustomer) {
+    if (isCustomer && formValue.customerId) {
       payload.customer = { cust_id: formValue.customerId };
     }
 
+    console.log('Submitting payload:', payload);
     this.pendingPayload = payload;
     this.showPaymentModal = true;
   }
@@ -297,6 +314,7 @@ export class OrderFormComponent implements OnInit {
     });
     this.items.clear();
     this.addItem();
+    this.totalAmount = 0;
   }
 
   // Helper methods for template validation
@@ -308,5 +326,9 @@ export class OrderFormComponent implements OnInit {
   isFieldRequired(fieldName: string): boolean {
     const field = this.orderForm.get(fieldName);
     return !!(field && field.errors?.['required']);
+  }
+
+  isItemsArrayInvalid(): boolean {
+    return this.items.invalid && (this.items.dirty || this.items.touched);
   }
 }

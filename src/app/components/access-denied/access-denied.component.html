@@ -1,0 +1,64 @@
+<div class="min-h-screen bg-white flex items-center justify-center p-4">
+      <div class="max-w-lg w-full text-center">
+        <!-- Animated Icon -->
+        <div class="mb-8">
+          <div class="inline-flex items-center justify-center w-24 h-24 bg-red-100 rounded-full animate-pulse">
+            <svg class="w-12 h-12 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Access Restricted</h1>
+        <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+          Sorry, you don't have the necessary permissions to view this page. 
+          This area requires specific user privileges.
+        </p>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-4 mb-8 max-w-xs mx-auto">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-blue-600">403</div>
+            <div class="text-xs text-gray-500">Error Code</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-green-600">✓</div>
+            <div class="text-xs text-gray-500">Authenticated</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-red-600">✗</div>
+            <div class="text-xs text-gray-500">Authorized</div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button 
+            (click)="goHome()"
+            class="inline-flex items-center justify-center px-6 py-3 bg-blue-500 text-white font-medium rounded-lg hover:bg-blue-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            Dashboard
+          </button>
+          <button 
+            (click)="goBack()"
+            class="inline-flex items-center justify-center px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+          >
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Go Back
+          </button>
+        </div>
+
+        <!-- Help Text -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+          <p class="text-sm text-gray-500">
+            If you believe this is a mistake, please contact your system administrator.
+          </p>
+        </div>
+      </div>
+    </div>
