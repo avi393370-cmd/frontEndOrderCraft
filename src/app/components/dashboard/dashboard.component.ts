@@ -7,7 +7,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import { InventoryService } from '../../services/inventory.service';
-import { OrderService } from '../../services/order.service';
+//import { OrderService } from '../../services/order.service';
 import { SupplierService } from '../../services/supplier.service';
 import { InventoryItem, InventoryReport } from '../../models/inventory.model';
 import { Order, OrderSummary } from '../../models/order.model';
@@ -240,37 +240,37 @@ export class DashboardComponent implements OnInit {
   constructor(
     private inventoryService: InventoryService,
     private procurementService:ProcurementService,
-    private orderService: OrderService,
+  //  private orderService: OrderService,
     private supplierService: SupplierService
   ) {}
 
   ngOnInit(): void {
-    this.loadDashboardData();
+   // this.loadDashboardData();
   }
 
-  private loadDashboardData(): void {
-    // Load inventory report
-    this.inventoryService.getInventoryReport().subscribe(report => {
-      this.inventoryReport = report;
-    });
+  // private loadDashboardData(): void {
+  //   // Load inventory report
+  //   this.inventoryService.getInventoryReport().subscribe(report => {
+  //     this.inventoryReport = report;
+  //   });
 
     // Load order summary
-    this.orderService.getOrderSummary().subscribe(summary => {
-      this.orderSummary = summary;
-    });
+  //   this.orderService.getOrderSummary().subscribe(summary => {
+  //     this.orderSummary = summary;
+  //   });
 
-    // Load recent orders
-    this.procurementService.getAllOrders().subscribe(orders => {
-      this.totalOrders=orders.length
-      this.recentOrders = orders.slice(0, 5);
+  //   // Load recent orders
+  //   this.procurementService.getAllOrders().subscribe(orders => {
+  //     this.totalOrders=orders.length
+  //     this.recentOrders = orders.slice(0, 5);
     
-    });
+  //   });
 
-    // Load low stock items
-    this.inventoryService.getInventoryItems().subscribe(items => {
-      this.lowStockItems = items
-        .filter(item => item.quantity <= item.minThreshold)
-        .slice(0, 3);
-    });
-  }
+  //   // Load low stock items
+  //   this.inventoryService.getInventoryItems().subscribe(items => {
+  //     this.lowStockItems = items
+  //       .filter(item => item.quantity <= item.minThreshold)
+  //       .slice(0, 3);
+  //   });
+  // }
 }

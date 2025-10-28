@@ -44,27 +44,34 @@ export const routes: Routes = [
         path: 'profile', 
         loadComponent: () => import('./components/auth/profile/profile.component').then(m => m.ProfileComponent) 
       },
-      { 
+      // { 
+      //   path: 'inventory', 
+      //   loadComponent: () => import('./components/inventory/inventory-list/inventory-list.component').then(m => m.InventoryListComponent), 
+      //          canActivate: [roleGuard], // Additional role protection
+      //   data: { roles: ['inventory_manager'] }
+
+      // },
+        { 
         path: 'inventory', 
         loadComponent: () => import('./components/inventory/inventory-list/inventory-list.component').then(m => m.InventoryListComponent), 
                canActivate: [roleGuard], // Additional role protection
         data: { roles: ['inventory_manager'] }
 
       },
-      { 
-        path: 'inventory/add', 
-        loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
-        , 
-               canActivate: [roleGuard], // Additional role protection
-        data: { roles: ['inventory_manager'] }
-      },
-      { 
-        path: 'inventory/edit/:id', 
-        loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
-        , 
-               canActivate: [roleGuard], // Additional role protection
-        data: { roles: ['inventory_manager'] }
-      },
+      // { 
+      //   path: 'inventory/add', 
+      //   loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
+      //   , 
+      //          canActivate: [roleGuard], // Additional role protection
+      //   data: { roles: ['inventory_manager'] }
+      // },
+      // { 
+      //   path: 'inventory/edit/:id', 
+      //   loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
+      //   , 
+      //          canActivate: [roleGuard], // Additional role protection
+      //   data: { roles: ['inventory_manager'] }
+      // },
       { 
         path: 'orders', 
         loadComponent: () => import('./components/orders/order-list/order-list.component').then(m => m.OrderListComponent) ,
