@@ -13,7 +13,7 @@ export class ProcurementService {
 
   createOrder(orderData: any): Observable<any> {
  
-    return this.http.post(`${this.BASE_URL}/purchase-orders/createorder`, orderData);
+    return this.http.post(`${this.BASE_URL}/purchase-orders`, orderData);
   }
 
   getAllOrders(): Observable<any[]> {
@@ -36,7 +36,7 @@ export class ProcurementService {
   downloadInvoice(orderId: number): Observable<Blob> {
   
     return this.http.get(
-      `${this.BASE_URL}/invoice/${orderId}`,
+      `${this.BASE_URL}/purchase-orders/invoice/${orderId}`,
       { responseType: 'blob' } // important for file downloads
     );
   }
@@ -65,7 +65,7 @@ export class ProcurementService {
 
   // ✅ GET all products
   getAllProducts(): Observable<any> {
-    return this.http.get<any>(`${this.BASE_URL}/products/list`);
+    return this.http.get<any>(`${this.BASE_URL}/products`);
   }
 
   // ✅ GET all raw materials
@@ -114,7 +114,7 @@ export class ProcurementService {
 
 
   getAllCustomers(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.BASE_URL}/customers/getallcustomers`);
+    return this.http.get<any[]>(`${this.BASE_URL}/customers`);
   }
 
   createSupplier(supplier: any): Observable<any> {

@@ -66,7 +66,7 @@ export class ViewRawMaterialsComponent implements OnInit {
 
       if (selectedSupplier) {
         this.editingMaterial.supplier = {
-          supplier_id: selectedSupplier.id,
+          supplier_id: selectedSupplier.id ,
           supplier_name: selectedSupplier.name,
         };
       }
@@ -154,8 +154,8 @@ export class ViewRawMaterialsComponent implements OnInit {
       next: (res) => {
         // Map API keys to match your template
         this.suppliers = res.map((s: any) => ({
-          id: s.supplier_id,
-          name: s.supplier_name,
+          id: s.supplier_id ,
+          name: s.supplier_name ,
         }));
       },
       error: (err) => console.error('Error fetching suppliers:', err),

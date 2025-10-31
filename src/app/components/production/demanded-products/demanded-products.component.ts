@@ -134,8 +134,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ProductService, ProductDemand } from '../../services/product.service';
+
 import Swal from 'sweetalert2';
+import { ProductDemand, ProductService } from '../../../services/product.service';
 
 @Component({
   selector: 'app-demanded-products',

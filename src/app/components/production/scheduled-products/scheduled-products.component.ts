@@ -1,14 +1,16 @@
  
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ProductionSchedule, ProductionService } from '../../services/production.service';
-import { NgChartsModule } from 'ng2-charts';
+
+// import {NgChartsModule} from 'ng2-charts'
+import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
+import { ProductionSchedule, ProductionService } from '../../../services/production.service';
  
 @Component({
   selector: 'app-scheduled-products',
   standalone: true,
-  imports: [CommonModule, NgChartsModule],
+  imports: [CommonModule,BaseChartDirective],
   templateUrl: './scheduled-products.component.html',
   styleUrls: ['./scheduled-products.component.css']
 })

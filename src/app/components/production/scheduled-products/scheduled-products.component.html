@@ -72,7 +72,7 @@
           class="border-b hover:bg-blue-50"
         >
           <td class="p-3">{{ sp.psId }}</td>
-          <td class="p-3">{{ sp.psProductId?.productName }}</td>
+          <td class="p-3">{{ sp.psProductId.productName }}</td>
           <td class="p-3">{{ sp.psQuantity }}</td>
           <td class="p-3">{{ sp.psStartDate }}</td>
           <td class="p-3">{{ sp.psEndDate }}</td>
@@ -86,7 +86,7 @@
               <div
                 class="h-3 rounded-full bg-green-500"
                 [style.width.%]="
-                  ((sp.completedQuantity ?? 0) / (sp.psQuantity ?? 1)) * 100
+                  ((sp.completedQuantity ?? 0) / (sp.psQuantity )) * 100
                 "
               ></div>
             </div>

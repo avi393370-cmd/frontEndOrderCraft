@@ -105,7 +105,7 @@ import { ProcurementService } from '../../services/procurement.service';
 
                   <ng-container matColumnDef="supplier">
                     <th mat-header-cell *matHeaderCellDef class="text-left font-medium text-gray-600 py-3">Supplier | Customer</th>
-                    <td mat-cell *matCellDef="let order" class="py-3">{{order.supplier.supplierName || order.customer.customerName}}</td>
+                    <td mat-cell *matCellDef="let order" class="py-3">{{order.supplier.supplierName || order.customer.cust_name}}</td>
                   </ng-container>
 
                   <ng-container matColumnDef="amount">
@@ -245,10 +245,10 @@ export class DashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-   // this.loadDashboardData();
+    this.loadDashboardData();
   }
 
-  // private loadDashboardData(): void {
+   private loadDashboardData(): void {
   //   // Load inventory report
   //   this.inventoryService.getInventoryReport().subscribe(report => {
   //     this.inventoryReport = report;
@@ -259,12 +259,12 @@ export class DashboardComponent implements OnInit {
   //     this.orderSummary = summary;
   //   });
 
-  //   // Load recent orders
-  //   this.procurementService.getAllOrders().subscribe(orders => {
-  //     this.totalOrders=orders.length
-  //     this.recentOrders = orders.slice(0, 5);
+    // Load recent orders
+    this.procurementService.getAllOrders().subscribe(orders => {
+      this.totalOrders=orders.length
+      this.recentOrders = orders.slice(0, 5);
     
-  //   });
+    });
 
   //   // Load low stock items
   //   this.inventoryService.getInventoryItems().subscribe(items => {
@@ -272,5 +272,5 @@ export class DashboardComponent implements OnInit {
   //       .filter(item => item.quantity <= item.minThreshold)
   //       .slice(0, 3);
   //   });
-  // }
+   }
 }

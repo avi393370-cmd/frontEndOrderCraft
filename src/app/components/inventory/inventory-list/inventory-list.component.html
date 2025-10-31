@@ -1,264 +1,405 @@
-<div class="bg-white rounded-xl shadow-2xl p-8">
-  <div class="flex justify-between items-center mb-6">
-    <h2 class="text-3xl font-bold text-gray-800">All Products</h2>
-    <div class="flex gap-2">
+<div class="min-h-screen bg-gray-50 p-6">
+  <!-- Header Section -->
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Product Management</h1>
+      <p class="text-gray-600 mt-2">Manage your products, categories, and raw materials</p>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="flex gap-3">
       <button
-        class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition"
+        class="bg-indigo-600 text-white px-5 py-3 rounded-lg shadow-md hover:bg-indigo-700 transition-all duration-200 flex items-center gap-2 font-medium"
         (click)="openCreateProductModal()"
       >
-        + Add Product
+        <span class="material-icons text-lg">add</span>
+        Add Product
       </button>
       <button
-        class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition"
+        class="bg-indigo-500 text-white px-5 py-3 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200 flex items-center gap-2 font-medium"
         (click)="openAddCategoryModal()"
       >
-        + Add Category
+        <span class="material-icons text-lg">category</span>
+        Add Category
       </button>
       <button
-        class="bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 transition"
+        class="bg-indigo-500 text-white px-5 py-3 rounded-lg shadow-md hover:bg-indigo-600 transition-all duration-200 flex items-center gap-2 font-medium"
         (click)="openAddRawMaterialModal()"
       >
-        + Add Raw Material
+        <span class="material-icons text-lg">inventory_2</span>
+        Add Raw Material
       </button>
     </div>
   </div>
 
-  <!-- Filters -->
-  <div class="flex space-x-4 mb-4">
-    <!-- Category Filter -->
-    <select
-      [(ngModel)]="selectedCategory"
-      (change)="applyFilters()"
-      class="border rounded p-2"
-    >
-      <option value="">All Categories</option>
-      <option *ngFor="let cat of categories" [value]="cat.categoryId">
-        {{ cat.categoryName }}
-      </option>
-    </select>
+  <!-- Main Content Card -->
+  <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
+    <!-- Section Header -->
+    <div class="flex justify-between items-center mb-8">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+          <span class="material-icons text-indigo-600">inventory</span>
+          All Products
+        </h2>
+        <p class="text-gray-500 mt-1">Manage and monitor your product inventory</p>
+      </div>
+      
+      <!-- Quick Stats -->
+      <!-- <div class="flex gap-4 text-sm">
+        <div class="bg-indigo-50 text-indigo-700 px-3 py-2 rounded-lg flex items-center gap-2">
+          <span class="material-icons text-lg">layers</span>
+          <span>Total: {{products.length}}</span>
+        </div>
+        <div class="bg-red-50 text-red-700 px-3 py-2 rounded-lg flex items-center gap-2" 
+             *ngIf="getLowQuantityProducts().length > 0">
+          <span class="material-icons text-lg">warning</span>
+          <span>Low Stock: {{getLowQuantityProducts().length}}</span>
+        </div>
+      </div> -->
+    </div>
 
-    <!-- Product Name Search -->
-    <input
-      type="text"
-      [(ngModel)]="searchName"
-      (input)="applyFilters()"
-      placeholder="Search by product name"
-      class="border rounded p-2"
-      style="width: 380px"
-    />
-    <button
-      (click)="clearFilters()"
-      class="border rounded bg-gray-300 p-2 btn btn-secondary"
-    >
-      Clear Filters
-    </button>
-  </div>
+    <!-- Filters Section -->
+    <div class="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-200">
+      <div class="flex flex-wrap gap-4 items-end">
+        <!-- Category Filter -->
+        <div class="flex-1 min-w-[200px]">
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg">filter_list</span>
+            Category
+          </label>
+          <select
+            [(ngModel)]="selectedCategory"
+            (change)="applyFilters()"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          >
+            <option value="">All Categories</option>
+            <option *ngFor="let cat of categories" [value]="cat.categoryId">
+              {{ cat.categoryName }}
+            </option>
+          </select>
+        </div>
 
-  <div *ngIf="products.length === 0" class="text-gray-500 text-center">
-    No products available.
-  </div>
+        <!-- Search Input -->
+        <div class="flex-1 min-w-[300px]">
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg">search</span>
+            Search Products
+          </label>
+          <div class="relative">
+            <input
+              type="text"
+              [(ngModel)]="searchName"
+              (input)="applyFilters()"
+              placeholder="Search by product name..."
+              class="w-full border border-gray-300 rounded-lg pl-11 pr-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            />
+            <span class="material-icons absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">search</span>
+          </div>
+        </div>
 
-  <div *ngIf="products.length > 0" class="overflow-x-auto">
-    <table class="min-w-full border border-gray-200 rounded-xl overflow-hidden">
-      <thead>
-        <tr class="bg-gray-100 text-left text-gray-700 uppercase text-sm">
-          <th class="px-4 py-3">ID</th>
-          <th class="px-4 py-3">Product Name</th>
-          <th class="px-4 py-3">Description</th>
-          <th class="px-4 py-3">Unit Price</th>
-          <th class="px-4 py-3">Quantity</th>
-          <th class="px-4 py-3">Product Category</th>
-          <th class="px-4 py-3">Product Threshold</th>
-          <th class="px-4 py-3 text-center">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <!-- <tr
-          *ngFor="let product of products; let i = index"
-          [ngClass]="{
-            'low-quantity': product.productQuantity < product.threshold
-          }"
-          [ngStyle]="{ 'background-color': getRandomColor(i) }"
-          class="text-gray-800 hover:scale-[1.01] transition-all duration-200"
-        > -->
-        <tr
-          *ngFor="let product of products; let i = index"
-          [ngClass]="{
-            'bg-red-100 animate-pulse border-l-4 border-red-500':
-              product.productQuantity < product.threshold
-          }"
-          [ngStyle]="{ 'background-color': getRandomColor(i) }"
-          class="text-gray-800 hover:scale-[1.01] transition-all duration-200"
-        >
-          <td class="px-4 py-3 font-bold">#{{ product.productId }}</td>
-          <td class="px-4 py-3">{{ product.productName }}</td>
-          <td class="px-4 py-3 max-w-xs truncate">
-            {{ product.productDescription || "No description available." }}
-          </td>
-          <td class="px-4 py-3">₹{{ product.productUnitPrice }}</td>
-          <!-- <td class="px-4 py-3">
-            {{ product.productQuantity }}
-            <span
-              *ngIf="product.productQuantity < product.threshold"
-              class="low-quantity-text"
-            >
-              (Low Quantity)
-            </span>
-          </td> -->
-          <td class="px-4 py-3 flex items-center">
-            {{ product.productQuantity }}
-            <span
-              *ngIf="product.productQuantity < product.threshold"
-              class="text-red-600 font-semibold flex items-center ml-2"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="2"
-                stroke="currentColor"
-                class="w-5 h-5 animate-bounce"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M12 9v2m0 4h.01M4.93 4.93l14.14 14.14M21 12a9 9 0 11-9-9"
-                />
-              </svg>
-              Low Quantity!
-            </span>
-          </td>
+        <!-- Clear Filters Button -->
+        <div>
+          <button
+            (click)="clearFilters()"
+            class="bg-white text-gray-700 border border-gray-300 px-5 py-3 rounded-lg hover:bg-gray-50 transition-all duration-200 flex items-center gap-2 font-medium"
+          >
+            <span class="material-icons text-lg">clear</span>
+            Clear Filters
+          </button>
+        </div>
+      </div>
+    </div>
 
-          <td class="px-4 py-3">{{ product.category?.categoryName || "—" }}</td>
-          <td class="px-4 py-3">{{ product.threshold || "—" }}</td>
-          <td class="px-4 py-3 text-center">
-            <div class="flex justify-left gap-2">
-              <button
-                class="px-4 py-2 text-sm font-medium rounded-lg text-white bg-blue-500 hover:bg-blue-600 transition"
-                (click)="openEditProductModal(product)"
-              >
-                Edit
-              </button>
-              <button
-                class="px-4 py-2 text-sm font-medium rounded-lg text-white bg-red-500 hover:bg-red-600 transition"
-                (click)="deleteProduct(product.productId)"
-              >
-                Delete
-              </button>
-              <button
-                *ngIf="product.productQuantity < product.threshold"
-                class="px-4 py-2 text-sm font-medium rounded-lg text-black bg-yellow-400 hover:bg-yellow-500 transition"
-                (click)="openDemandModal(product)"
-              >
-                Demand
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- Products Table -->
+    <div *ngIf="products.length === 0" class="text-center py-16">
+      <div class="material-icons text-gray-300 text-6xl mb-4">inventory_2</div>
+      <h3 class="text-xl font-semibold text-gray-500 mb-2">No products found</h3>
+      <p class="text-gray-400 mb-6">Get started by adding your first product</p>
+      <button
+        class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-all duration-200 flex items-center gap-2 mx-auto"
+        (click)="openCreateProductModal()"
+      >
+        <span class="material-icons text-lg">add</span>
+        Add Your First Product
+      </button>
+    </div>
+
+    <div *ngIf="products.length > 0" class="overflow-hidden rounded-xl border border-gray-200">
+      <table class="w-full">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-200">
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <div class="flex items-center gap-2">
+                <span class="material-icons text-lg">tag</span>
+                Product
+              </div>
+            </th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              Description
+            </th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <div class="flex items-center gap-2">
+                <span class="material-icons text-lg">payments</span>
+                Price
+              </div>
+            </th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              <div class="flex items-center gap-2">
+                <span class="material-icons text-lg">warehouse</span>
+                Stock
+              </div>
+            </th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              Category
+            </th>
+            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              Threshold
+            </th>
+            <th class="px-6 py-4 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">
+              Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          <tr
+            *ngFor="let product of products; let i = index"
+            [ngClass]="{
+              'low-quantity-indicator animate-pulse': product.productQuantity < product.threshold
+            }"
+            class="table-row-hover transition-all duration-200"
+          >
+            <!-- Product Info -->
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                  <span class="material-icons text-indigo-600">inventory_2</span>
+                </div>
+                <div>
+                  <div class="font-semibold text-gray-900">#{{ product.productId }}</div>
+                  <div class="text-sm text-gray-600">{{ product.productName }}</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Description -->
+            <td class="px-6 py-4 max-w-xs">
+              <div class="text-sm text-gray-600 truncate" [title]="product.productDescription">
+                {{ product.productDescription || "No description available" }}
+              </div>
+            </td>
+
+            <!-- Price -->
+            <td class="px-6 py-4">
+              <div class="text-lg font-semibold text-gray-900">₹{{ product.productUnitPrice }}</div>
+            </td>
+
+            <!-- Quantity with Low Stock Warning -->
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-2">
+                <span class="font-medium text-gray-900">{{ product.productQuantity }}</span>
+                <span
+                  *ngIf="product.productQuantity < product.threshold"
+                  class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 animate-pulse"
+                >
+                  <span class="material-icons text-xs">warning</span>
+                  Low Stock
+                </span>
+              </div>
+            </td>
+
+            <!-- Category -->
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm bg-blue-100 text-blue-800">
+                <span class="material-icons text-sm">category</span>
+                {{ product.category?.categoryName || "—" }}
+              </span>
+            </td>
+
+            <!-- Threshold -->
+            <td class="px-6 py-4">
+              <div class="text-sm text-gray-600">{{ product.threshold || "—" }}</div>
+            </td>
+
+            <!-- Actions -->
+            <td class="px-6 py-4 text-right">
+              <div class="flex justify-end gap-2">
+                <button
+                  class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                  (click)="openEditProductModal(product)"
+                  title="Edit Product"
+                >
+                  <span class="material-icons">edit</span>
+                </button>
+                <button
+                  class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  (click)="deleteProduct(product.productId)"
+                  title="Delete Product"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+                <button
+                  *ngIf="product.productQuantity < product.threshold"
+                  class="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+                  (click)="openDemandModal(product)"
+                  title="Create Demand"
+                >
+                  <span class="material-icons">notification_important</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <!-- Create Product Modal -->
-<!-- Create Product Modal -->
 <div
   *ngIf="isCreateModalOpen"
-  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+  class="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4"
 >
-  <div class="bg-white rounded-lg shadow-lg p-6 w-96">
-    <h2 class="text-2xl font-bold mb-4">Create Product</h2>
-
-    <form #productForm="ngForm" (ngSubmit)="saveProduct(productForm)">
-      <input
-        type="text"
-        placeholder="Product Name"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newProduct.productName"
-        name="productName"
-        required
-        #productName="ngModel"
-      />
-      <div
-        *ngIf="productName.invalid && productName.touched"
-        class="text-red-500 text-sm mb-2"
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+          <span class="material-icons text-indigo-600">add_circle</span>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">Create Product</h2>
+          <p class="text-sm text-gray-600">Add a new product to your inventory</p>
+        </div>
+      </div>
+      <button
+        (click)="closeCreateProductModal()"
+        class="text-gray-400 hover:text-gray-600 transition-colors"
       >
-        Product name is required.
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <!-- Modal Form -->
+    <form #productForm="ngForm" (ngSubmit)="saveProduct(productForm)" class="p-6 space-y-4">
+      <!-- Product Name -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">badge</span>
+          Product Name
+        </label>
+        <input
+          type="text"
+          placeholder="Enter product name"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="newProduct.productName"
+          name="productName"
+          required
+          #productName="ngModel"
+        />
+        <div *ngIf="productName.invalid && productName.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+          <span class="material-icons text-sm">error</span>
+          Product name is required
+        </div>
       </div>
 
-      <textarea
-        placeholder="Description"
-        class="w-full border rounded p-2 mb-3"
-        [(ngModel)]="newProduct.productDescription"
-        name="productDescription"
-      ></textarea>
-
-      <input
-        type="number"
-        placeholder="Unit Price"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newProduct.productUnitPrice"
-        name="productUnitPrice"
-        required
-        #unitPrice="ngModel"
-      />
-      <div
-        *ngIf="unitPrice.invalid && unitPrice.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Unit price is required.
+      <!-- Description -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">description</span>
+          Description
+        </label>
+        <textarea
+          placeholder="Enter product description"
+          rows="3"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="newProduct.productDescription"
+          name="productDescription"
+        ></textarea>
       </div>
 
-      <input
-        type="number"
-        placeholder="Quantity"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newProduct.productQuantity"
-        name="productQuantity"
-        required
-        #quantity="ngModel"
-      />
-      <div
-        *ngIf="quantity.invalid && quantity.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Quantity is required.
+      <!-- Price and Quantity Row -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg text-indigo-600">payments</span>
+            Unit Price
+          </label>
+          <input
+            type="number"
+            placeholder="0.00"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            [(ngModel)]="newProduct.productUnitPrice"
+            name="productUnitPrice"
+            required
+            #unitPrice="ngModel"
+          />
+          <div *ngIf="unitPrice.invalid && unitPrice.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+            <span class="material-icons text-sm">error</span>
+            Price is required
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg text-indigo-600">inventory</span>
+            Quantity
+          </label>
+          <input
+            type="number"
+            placeholder="0"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            [(ngModel)]="newProduct.productQuantity"
+            name="productQuantity"
+            required
+            #quantity="ngModel"
+          />
+          <div *ngIf="quantity.invalid && quantity.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+            <span class="material-icons text-sm">error</span>
+            Quantity is required
+          </div>
+        </div>
       </div>
 
-      <!-- ✅ Replace categoryId input with dropdown -->
-      <select
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newProduct.categoryId"
-        name="categoryId"
-        required
-        #categoryId="ngModel"
-      >
-        <option [ngValue]="null" disabled>Select Category</option>
-        <option *ngFor="let cat of categories" [value]="cat.categoryId">
-          {{ cat.categoryName }}
-        </option>
-      </select>
-      <div
-        *ngIf="categoryId.invalid && categoryId.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Category is required.
+      <!-- Category -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">category</span>
+          Category
+        </label>
+        <select
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="newProduct.categoryId"
+          name="categoryId"
+          required
+          #categoryId="ngModel"
+        >
+          <option [ngValue]="null" disabled>Select Category</option>
+          <option *ngFor="let cat of categories" [value]="cat.categoryId">
+            {{ cat.categoryName }}
+          </option>
+        </select>
+        <div *ngIf="categoryId.invalid && categoryId.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+          <span class="material-icons text-sm">error</span>
+          Category is required
+        </div>
       </div>
 
-      <div class="flex justify-end space-x-2 mt-4">
+      <!-- Modal Actions -->
+      <div class="flex justify-end gap-3 pt-4">
         <button
           type="button"
           (click)="closeCreateProductModal()"
-          class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+          class="px-6 py-3 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
         >
           Cancel
         </button>
         <button
           type="submit"
           [disabled]="productForm.invalid"
-          class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
-          Save
+          <span class="material-icons text-lg">save</span>
+          Save Product
         </button>
       </div>
     </form>
@@ -268,116 +409,149 @@
 <!-- Edit Product Modal -->
 <div
   *ngIf="isEditModalOpen"
-  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+  class="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4"
 >
-  <div class="bg-white rounded-lg shadow-lg p-6 w-96">
-    <h2 class="text-2xl font-bold mb-4">Edit Product</h2>
-
-    <form #editForm="ngForm" (ngSubmit)="updateProduct(editForm)">
-      <input
-        type="text"
-        placeholder="Product Name"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="selectedProduct.productName"
-        name="productName"
-        required
-        #editProductName="ngModel"
-      />
-      <div
-        *ngIf="editProductName.invalid && editProductName.touched"
-        class="text-red-500 text-sm mb-2"
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+          <span class="material-icons text-indigo-600">edit</span>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">Edit Product</h2>
+          <p class="text-sm text-gray-600">Update product information</p>
+        </div>
+      </div>
+      <button
+        (click)="closeEditProductModal()"
+        class="text-gray-400 hover:text-gray-600 transition-colors"
       >
-        Product name is required.
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <!-- Modal Form -->
+    <form #editForm="ngForm" (ngSubmit)="updateProduct(editForm)" class="p-6 space-y-4">
+      <!-- Product Name -->
+      <div>
+        <label class="d-block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">badge</span>
+          Product Name
+        </label>
+        <input
+          type="text"
+          placeholder="Enter product name"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="selectedProduct.productName"
+          name="productName"
+          required
+          #editProductName="ngModel"
+        />
+        <div *ngIf="editProductName.invalid && editProductName.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+          <span class="material-icons text-sm">error</span>
+          Product name is required
+        </div>
       </div>
 
-      <textarea
-        placeholder="Description"
-        class="w-full border rounded p-2 mb-3"
-        [(ngModel)]="selectedProduct.productDescription"
-        name="productDescription"
-      ></textarea>
-
-      <input
-        type="number"
-        placeholder="Unit Price"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="selectedProduct.productUnitPrice"
-        name="productUnitPrice"
-        required
-        #editUnitPrice="ngModel"
-      />
-      <div
-        *ngIf="editUnitPrice.invalid && editUnitPrice.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Unit price is required.
+      <!-- Description -->
+      <div>
+        <label class="d-block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">description</span>
+          Description
+        </label>
+        <textarea
+          placeholder="Enter product description"
+          rows="3"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="selectedProduct.productDescription"
+          name="productDescription"
+        ></textarea>
       </div>
 
-      <input
-        type="number"
-        placeholder="Quantity"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="selectedProduct.productQuantity"
-        name="productQuantity"
-        required
-        #editQuantity="ngModel"
-      />
-      <div
-        *ngIf="editQuantity.invalid && editQuantity.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Quantity is required.
+      <!-- Price and Quantity Row -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg text-indigo-600">payments</span>
+            Unit Price
+          </label>
+          <input
+            type="number"
+            placeholder="0.00"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            [(ngModel)]="selectedProduct.productUnitPrice"
+            name="productUnitPrice"
+            required
+            #editUnitPrice="ngModel"
+          />
+          <div *ngIf="editUnitPrice.invalid && editUnitPrice.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+            <span class="material-icons text-sm">error</span>
+            Price is required
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg text-indigo-600">inventory</span>
+            Quantity
+          </label>
+          <input
+            type="number"
+            placeholder="0"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            [(ngModel)]="selectedProduct.productQuantity"
+            name="productQuantity"
+            required
+            #editQuantity="ngModel"
+          />
+          <div *ngIf="editQuantity.invalid && editQuantity.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+            <span class="material-icons text-sm">error</span>
+            Quantity is required
+          </div>
+        </div>
       </div>
 
-      <!-- <input
-        type="number"
-        placeholder="Category ID"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="selectedProduct.categoryId"
-        name="categoryId"
-        required
-        #editCategoryId="ngModel"
-      />
-      <div
-        *ngIf="editCategoryId.invalid && editCategoryId.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Category ID is required.
-      </div> -->
-
-      <select
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="selectedProduct.categoryId"
-        name="categoryId"
-        required
-        #editCategoryId="ngModel"
-      >
-        <option [ngValue]="null" disabled>Select Category</option>
-        <option *ngFor="let cat of categories" [value]="cat.categoryId">
-          {{ cat.categoryName }}
-        </option>
-      </select>
-      <div
-        *ngIf="editCategoryId.invalid && editCategoryId.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Category is required.
+      <!-- Category -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">category</span>
+          Category
+        </label>
+        <select
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="selectedProduct.categoryId"
+          name="categoryId"
+          required
+          #editCategoryId="ngModel"
+        >
+          <option [ngValue]="null" disabled>Select Category</option>
+          <option *ngFor="let cat of categories" [value]="cat.categoryId">
+            {{ cat.categoryName }}
+          </option>
+        </select>
+        <div *ngIf="editCategoryId.invalid && editCategoryId.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+          <span class="material-icons text-sm">error</span>
+          Category is required
+        </div>
       </div>
 
-      <div class="flex justify-end space-x-2 mt-4">
+      <!-- Modal Actions -->
+      <div class="flex justify-end gap-3 pt-4">
         <button
           type="button"
           (click)="closeEditProductModal()"
-          class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+          class="px-6 py-3 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
         >
           Cancel
         </button>
         <button
           type="submit"
           [disabled]="editForm.invalid"
-          class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
-          Update
+          <span class="material-icons text-lg">update</span>
+          Update Product
         </button>
       </div>
     </form>
@@ -387,37 +561,73 @@
 <!-- Demand Product Modal -->
 <div
   *ngIf="isDemandModalOpen"
-  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+  class="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4"
 >
-  <div class="bg-white rounded-lg shadow-lg p-6 w-96">
-    <h2 class="text-2xl font-bold mb-4">Create Demand</h2>
-    <p class="mb-4 text-gray-700">
-      Product: <strong>{{ demandProduct?.productName }}</strong>
-    </p>
-
-    <input
-      type="number"
-      placeholder="Enter quantity to demand"
-      class="w-full border rounded p-2 mb-3"
-      [(ngModel)]="demandQuantity"
-      min="1"
-    />
-
-    <div class="flex justify-end space-x-2 mt-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+          <span class="material-icons text-amber-600">warning</span>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">Create Demand</h2>
+          <p class="text-sm text-gray-600">Request additional stock</p>
+        </div>
+      </div>
       <button
-        type="button"
         (click)="closeDemandModal()"
-        class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+        class="text-gray-400 hover:text-gray-600 transition-colors"
       >
-        Cancel
+        <span class="material-icons">close</span>
       </button>
-      <button
-        type="button"
-        (click)="createDemand()"
-        class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
-      >
-        Create Demand
-      </button>
+    </div>
+
+    <!-- Modal Content -->
+    <div class="p-6 space-y-4">
+      <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+        <div class="flex items-center gap-2 text-amber-800 mb-2">
+          <span class="material-icons text-lg">info</span>
+          <span class="font-medium">Low Stock Alert</span>
+        </div>
+        <p class="text-amber-700 text-sm">
+          Product "<strong>{{ demandProduct?.productName }}</strong>" is below the threshold.
+          Current stock: {{ demandProduct?.productQuantity }}, Threshold: {{ demandProduct?.threshold }}
+        </p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">add_shopping_cart</span>
+          Quantity to Demand
+        </label>
+        <input
+          type="number"
+          placeholder="Enter quantity"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="demandQuantity"
+          min="1"
+        />
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex justify-end gap-3 pt-4">
+        <button
+          type="button"
+          (click)="closeDemandModal()"
+          class="px-6 py-3 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          (click)="createDemand()"
+          class="px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium flex items-center gap-2"
+        >
+          <span class="material-icons text-lg">send</span>
+          Create Demand
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -425,103 +635,155 @@
 <!-- Add Raw Material Modal -->
 <div
   *ngIf="isRawMaterialModalOpen"
-  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+  class="fixed inset-0 modal-overlay flex items-center justify-center z-50 p-4"
 >
-  <div class="bg-white rounded-lg shadow-lg p-6 w-96">
-    <h2 class="text-2xl font-bold mb-4">Add Raw Material</h2>
-
-    <form
-      #rawMaterialForm="ngForm"
-      (ngSubmit)="saveRawMaterial(rawMaterialForm)"
-    >
-      <input
-        type="text"
-        placeholder="Material Name"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newRawMaterial.material_name"
-        name="material_name"
-        required
-        #materialName="ngModel"
-      />
-      <div
-        *ngIf="materialName.invalid && materialName.touched"
-        class="text-red-500 text-sm mb-2"
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+          <span class="material-icons text-indigo-600">engineering</span>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">Add Raw Material</h2>
+          <p class="text-sm text-gray-600">Add new raw material to inventory</p>
+        </div>
+      </div>
+      <button
+        (click)="closeAddRawMaterialModal()"
+        class="text-gray-400 hover:text-gray-600 transition-colors"
       >
-        Material name is required.
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+
+    <!-- Modal Form -->
+    <form #rawMaterialForm="ngForm" (ngSubmit)="saveRawMaterial(rawMaterialForm)" class="p-6 space-y-4">
+      <!-- Material Name -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">badge</span>
+          Material Name
+        </label>
+        <input
+          type="text"
+          placeholder="Enter material name"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors"
+          [(ngModel)]="newRawMaterial.material_name"
+          name="material_name"
+          required
+          #materialName="ngModel"
+        />
+        <div *ngIf="materialName.invalid && materialName.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+          <span class="material-icons text-sm">error</span>
+          Material name is required
+        </div>
       </div>
 
-      <textarea
-        placeholder="Description"
-        class="w-full border rounded p-2 mb-3"
-        [(ngModel)]="newRawMaterial.description"
-        name="description"
-      ></textarea>
-
-      <input
-        type="text"
-        placeholder="Unit of Measure (e.g. kg, liter)"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newRawMaterial.unit_of_measure"
-        name="unit_of_measure"
-        required
-        #uom="ngModel"
-      />
-      <div *ngIf="uom.invalid && uom.touched" class="text-red-500 text-sm mb-2">
-        Unit of measure is required.
+      <!-- Description -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">description</span>
+          Description
+        </label>
+        <textarea
+          placeholder="Enter material description"
+          rows="3"
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="newRawMaterial.description"
+          name="description"
+        ></textarea>
       </div>
 
-      <input
-        type="number"
-        placeholder="Price"
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newRawMaterial.price"
-        name="price"
-        required
-        #price="ngModel"
-      />
-      <div
-        *ngIf="price.invalid && price.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Price is required.
+      <!-- Unit of Measure and Price -->
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg text-indigo-600">straighten</span>
+            Unit of Measure
+          </label>
+          <input
+            type="text"
+            placeholder="kg, liter, etc."
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            [(ngModel)]="newRawMaterial.unit_of_measure"
+            name="unit_of_measure"
+            required
+            #uom="ngModel"
+          />
+          <div *ngIf="uom.invalid && uom.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+            <span class="material-icons text-sm">error</span>
+            Unit of measure is required
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+            <span class="material-icons text-lg text-indigo-600">payments</span>
+            Price
+          </label>
+          <input
+            type="number"
+            placeholder="0.00"
+            class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+            [(ngModel)]="newRawMaterial.price"
+            name="price"
+            required
+            #price="ngModel"
+          />
+          <div *ngIf="price.invalid && price.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+            <span class="material-icons text-sm">error</span>
+            Price is required
+          </div>
+        </div>
       </div>
 
-      <!-- Supplier Dropdown -->
-      <select
-        class="w-full border rounded p-2 mb-1"
-        [(ngModel)]="newRawMaterial.supplier_id"
-        name="supplier_id"
-        required
-        #supplierId="ngModel"
-      >
-        <option [ngValue]="null" disabled>Select Supplier</option>
-        <option *ngFor="let sup of suppliers" [value]="sup.id">
-          {{ sup.name }}
-        </option>
-      </select>
-      <div
-        *ngIf="supplierId.invalid && supplierId.touched"
-        class="text-red-500 text-sm mb-2"
-      >
-        Supplier is required.
+      <!-- Supplier -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-2 d-flex items-center gap-2">
+          <span class="material-icons text-lg text-indigo-600">local_shipping</span>
+          Supplier
+        </label>
+        <select
+          class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+          [(ngModel)]="newRawMaterial.supplier_id"
+          name="supplier_id"
+          required
+          #supplierId="ngModel"
+        >
+          <option [ngValue]="null" disabled>Select Supplier</option>
+          <option *ngFor="let sup of suppliers" [value]="sup.id">
+            {{ sup.name }}
+          </option>
+        </select>
+        <div *ngIf="supplierId.invalid && supplierId.touched" class="text-red-500 text-sm mt-1 flex items-center gap-1">
+          <span class="material-icons text-sm">error</span>
+          Supplier is required
+        </div>
       </div>
 
-      <div class="flex justify-end space-x-2 mt-4">
+      <!-- Modal Actions -->
+      <div class="flex justify-end gap-3 pt-4">
         <button
           type="button"
           (click)="closeAddRawMaterialModal()"
-          class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400"
+          class="px-6 py-3 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
         >
           Cancel
         </button>
         <button
           type="submit"
           [disabled]="rawMaterialForm.invalid"
-          class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+          class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
-          Save
+          <span class="material-icons text-lg">save</span>
+          Save Material
         </button>
       </div>
     </form>
   </div>
 </div>
+
+<app-view-raw-materials></app-view-raw-materials>
+
+

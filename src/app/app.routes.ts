@@ -58,20 +58,20 @@ export const routes: Routes = [
         data: { roles: ['inventory_manager'] }
 
       },
-      // { 
-      //   path: 'inventory/add', 
-      //   loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
-      //   , 
-      //          canActivate: [roleGuard], // Additional role protection
-      //   data: { roles: ['inventory_manager'] }
-      // },
-      // { 
-      //   path: 'inventory/edit/:id', 
-      //   loadComponent: () => import('./components/inventory/inventory-form/inventory-form.component').then(m => m.InventoryFormComponent) 
-      //   , 
-      //          canActivate: [roleGuard], // Additional role protection
-      //   data: { roles: ['inventory_manager'] }
-      // },
+      { 
+        path: 'inventory-actions', 
+        loadComponent: () => import('./components/inventory/inventory-actions/inventory-actions.component').then(m => m.InventoryActionsComponent) 
+        , 
+               canActivate: [roleGuard], // Additional role protection
+        data: { roles: ['inventory_manager'] }
+      },
+      { 
+        path: 'inventory-transactions', 
+        loadComponent: () => import('./components/inventory/inventory-transactions/inventory-transactions.component').then(m => m.InventoryTransactionsComponent) 
+        , 
+               canActivate: [roleGuard], // Additional role protection
+        data: { roles: ['inventory_manager'] }
+      },
       { 
         path: 'orders', 
         loadComponent: () => import('./components/orders/order-list/order-list.component').then(m => m.OrderListComponent) ,
@@ -113,7 +113,7 @@ export const routes: Routes = [
       },
       { 
         path: 'production', 
-        loadComponent: () => import('./components/production/production-schedule/production-schedule.component').then(m => m.ProductionScheduleComponent) 
+        loadComponent: () => import('./components/production/scheduled-products/scheduled-products.component').then(m => m.ScheduledProductsComponent) 
       },
       { 
         path: 'reports', 

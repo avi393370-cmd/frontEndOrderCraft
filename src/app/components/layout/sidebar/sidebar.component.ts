@@ -61,6 +61,26 @@ import { Observable } from 'rxjs';
               <span *ngIf="!isCollapsed">Inventory</span>
             </a>
 
+            <a
+              routerLink="inventory-actions"
+              [routerLinkActive]="navItemActive"
+              class="{{ navItemBase }}"
+              *ngIf="canAccessInventoryActions(currentUser)"
+            >
+              <mat-icon>shopping-cart-icon</mat-icon>
+              <span *ngIf="!isCollapsed">Order management</span>
+            </a>
+
+            <a
+              routerLink="inventory-transactions"
+              [routerLinkActive]="navItemActive"
+              class="{{ navItemBase }}"
+              *ngIf="canAccessInventoryTransactions(currentUser)"
+            >
+              <mat-icon>paid</mat-icon>
+              <span *ngIf="!isCollapsed">Transactions</span>
+            </a>
+
             <!-- Procurement Officer -->
             <a
               routerLink="/orders"
@@ -112,8 +132,8 @@ import { Observable } from 'rxjs';
         <div class="flex items-center gap-3 mb-3" *ngIf="(currentUser$ | async) as currentUser">
           <mat-icon class="text-3xl text-white/70">account_circle</mat-icon>
           <div>
-            <p class="text-sm font-medium">{{ currentUser?.username }}</p>
-            <p class="text-xs text-white/60">{{ getRoleDisplayName(currentUser?.role?.roleName) }}</p>
+            <p class="text-sm font-medium">{{ currentUser?.username?.toUpperCase() }}</p>
+            <p class="text-xs text-white/60">{{ getRoleDisplayName(currentUser?.role?.roleName?.replace("ROLE_","")) }}</p>
           </div>
         </div>
         <button
@@ -176,6 +196,14 @@ export class SidebarComponent {
 
   canAccessProduction(user: User | null): boolean {
     return user?.role.roleName.toLowerCase().replace('role_','') === 'production_manager'
+  }
+
+  canAccessInventoryActions(user:User | null):boolean{
+    return user?.role.roleName.toLowerCase().replace('role_','')==='inventory_manager'
+  }
+
+   canAccessInventoryTransactions(user:User | null):boolean{
+    return user?.role.roleName.toLowerCase().replace('role_','')==='inventory_manager'
   }
 
   canAccessReports(user: User | null): boolean {

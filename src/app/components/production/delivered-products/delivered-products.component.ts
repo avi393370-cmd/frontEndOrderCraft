@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DeliveredProduct, ProductionService } from '../../services/production.service';
+import { DeliveredProduct, ProductionService } from '../../../services/production.service';
+
 
 @Component({
   selector: 'app-delivered-products',

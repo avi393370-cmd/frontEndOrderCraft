@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ScheduledProductsComponent } from './scheduled-products.component';
 
-import { SheduledProductsComponent } from './sheduled-products.component';
 
 describe('SheduledProductsComponent', () => {
-  let component: SheduledProductsComponent;
-  let fixture: ComponentFixture<SheduledProductsComponent>;
+  let component: ScheduledProductsComponent;
+  let fixture: ComponentFixture<ScheduledProductsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SheduledProductsComponent]
+      imports: [ScheduledProductsComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(SheduledProductsComponent);
+    fixture = TestBed.createComponent(ScheduledProductsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
