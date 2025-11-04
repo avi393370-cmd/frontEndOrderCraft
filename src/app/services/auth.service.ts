@@ -176,7 +176,7 @@ export class AuthService {
   }
 
   updateProfile(userId: number, profileData: Partial<User>): Observable<User> {
-    return this.http.put<User>(`${this.API_URL}/admin/users/${userId}`, profileData)
+    return this.http.put<User>(`${this.API_URL}/profile/${userId}`, profileData)
       .pipe(
         tap(updatedUser => {
           this.setCurrentUser(updatedUser, this.getToken() || '');

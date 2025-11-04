@@ -8,7 +8,8 @@ import { User } from '../../../models/user.model';
   selector: 'app-profile',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './profile.component.html'
+  templateUrl: './profile.component.html',
+  styleUrls:['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
   profileForm: FormGroup;
@@ -20,11 +21,18 @@ export class ProfileComponent implements OnInit {
     private authService: AuthService
   ) {
     this.profileForm = this.fb.group({
-      name: ['', [Validators.required]],
+      username: ['', [Validators.required]],
       email: [{ value: '', disabled: true }],
-      phoneNumber: [''],
-      address: [''],
-      role: [{ value: '', disabled: true }]
+      phoneno: [''],
+      role: [{ value: '', disabled: true }],
+      // Address as a form group
+      address: this.fb.group({
+        addressStreet: [''],
+        addressCity: [''],
+        addressState: [''],
+        addressPostalCode: [''],
+        addressCountry: ['']
+      })
     });
   }
 
@@ -33,11 +41,18 @@ export class ProfileComponent implements OnInit {
       this.currentUser = user;
       if (user) {
         this.profileForm.patchValue({
-          name: user.username,
+          username: user.username,
           email: user.email,
-          phoneNumber: user.phoneno|| '',
-          address: user.address || '',
-          role: this.getRoleDisplayName(user.role.roleName)
+          phoneno: user.phoneno || '',
+          role: this.getRoleDisplayName(user.role.roleName.toLowerCase().replace('ROLE_','')),
+          // Patch address object
+          address: {
+            addressStreet: user.address?.addressStreet || '',
+            addressCity: user.address?.addressCity || '',
+            addressState: user.address?.addressState || '',
+            addressPostalCode: user.address?.addressPostalCode || '',
+            addressCountry: user.address?.addressCountry || ''
+          }
         });
       }
     });
@@ -50,23 +65,26 @@ export class ProfileComponent implements OnInit {
     }
 
     this.isLoading = true;
+    
+    // Prepare update data with proper address structure
     const updateData = {
-      name: this.profileForm.get('name')?.value,
-      phoneNumber: this.profileForm.get('phoneNumber')?.value,
-      address: this.profileForm.get('address')?.value,
-      email:this.profileForm.get('email')?.value,
-      role:this.profileForm.get('role')?.value,
-
+      username: this.profileForm.get('username')?.value,
+      phoneno: this.profileForm.get('phoneno')?.value,
+      email: this.profileForm.get('email')?.value,
+     
+      address: this.profileForm.get('address')?.value
     };
 
     this.authService.updateProfile(this.currentUser.user_id, updateData).subscribe({
-      next: () => {
+      next: (updatedUser) => {
         this.isLoading = false;
         alert('Profile updated successfully!');
-        // Optionally: this.profileForm.markAsPristine(); this.profileForm.markAsUntouched();
+        // Update current user with the response
+        this.currentUser = updatedUser;
       },
-      error: () => {
+      error: (error) => {
         this.isLoading = false;
+        console.error('Update error:', error);
         alert('Failed to update profile');
       }
     });
@@ -89,5 +107,10 @@ export class ProfileComponent implements OnInit {
       accounts_manager: 'Accounts Manager'
     };
     return roleMap[role] || role;
+  }
+
+  // Helper to get address form group for easier access in template
+  get addressForm(): FormGroup {
+    return this.profileForm.get('address') as FormGroup;
   }
 }

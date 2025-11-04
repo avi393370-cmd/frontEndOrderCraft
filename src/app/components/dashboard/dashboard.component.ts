@@ -7,7 +7,6 @@ import { MatTableModule } from '@angular/material/table';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterModule } from '@angular/router';
 import { InventoryService } from '../../services/inventory.service';
-//import { OrderService } from '../../services/order.service';
 import { SupplierService } from '../../services/supplier.service';
 import { InventoryItem, InventoryReport } from '../../models/inventory.model';
 import { Order, OrderSummary } from '../../models/order.model';

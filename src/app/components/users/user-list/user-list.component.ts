@@ -172,11 +172,7 @@ import { User } from '../../../models/user.model';
 
                 <!-- Actions -->
                 <td class="px-6 py-3 flex items-center gap-2">
-                  <!-- Edit -->
-                  <button class="text-blue-600 hover:text-blue-800 hover:cursor-pointer" 
-                          [routerLink]="['/users/edit', user.user_id]">
-                    <mat-icon>edit</mat-icon>
-                  </button>
+                  
 
                   <!-- Verify/Activate -->
                   <button *ngIf="!user.approved" 

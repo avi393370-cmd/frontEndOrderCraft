@@ -15,16 +15,17 @@ export class DeliveredProductsComponent implements OnInit {
   loading = true;
   error: string | null = null;
 
-  constructor(private deliveredProductsService: ProductionService) {}
+  constructor(private productionService: ProductionService) {}
 
   ngOnInit(): void {
     this.fetchDeliveredProducts();
   }
 
   fetchDeliveredProducts(): void {
-    this.deliveredProductsService.getDeliveredProducts().subscribe({
+    this.productionService.getDeliveredProducts().subscribe({
       next: (data) => {
         this.deliveredProducts = data;
+        console.log(this.deliveredProducts)
         this.loading = false;
       },
       error: (err) => {

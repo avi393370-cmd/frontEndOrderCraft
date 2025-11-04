@@ -161,7 +161,7 @@
                 {{ item.itemId || item.rawmaterial?.raw_material_id}}
               </td>
               <td class="border px-4 py-2 text-center">
-                {{ item.product || item.rawmaterial?.material_name }}
+                {{ item.product.productName || item.rawmaterial.material_name }}
               </td>
               <td class="border px-4 py-2 text-center">{{ item.quantity }}</td>
             </tr>

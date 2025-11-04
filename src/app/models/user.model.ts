@@ -22,11 +22,11 @@ export interface Role {
 
 export interface Address {
   addressId: number;
-  street: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
+  addressStreet: string;
+  addressCity: string;
+  addressState: string;
+  addressPostalCode: string;
+  addressCountry: string;
 }
 
 export interface JwtPayload {

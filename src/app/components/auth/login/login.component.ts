@@ -44,7 +44,8 @@ onSubmit(): void {
       this.isLoading = false;
       console.log('Login response:', res);
     
-        this.router.navigate(['/dashboard']);
+        // this.router.navigate(['/dashboard']);
+        this.navigateByRole(res.user.role.roleName)
       
     },
     error: (error) => {
@@ -63,16 +64,7 @@ onSubmit(): void {
       case 'admin':
         this.router.navigate(['/users']);
         break;
-      case 'role_user':
-      case 'user':
-        this.router.navigate(['/dashboard']);
-        break;
-      case 'role_moderator':
-      case 'moderator':
-        this.router.navigate(['/moderator']);
-        break;
-      default:
-        console.warn(`Unknown role: ${roleName}, navigating to default dashboard`);
+      default: 
         this.router.navigate(['/dashboard']);
         break;
     }

@@ -139,7 +139,7 @@ export class ProductService {
 
   scheduleProduction(productId: number, data: any) {
     return this.http.post(
-      `${this.baseUrl}/orders/schedule-production/${productId}`,
+      `${this.baseUrl}/product-schedule/schedule-production/${productId}`,
       data
     );
   }
