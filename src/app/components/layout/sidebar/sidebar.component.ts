@@ -29,7 +29,7 @@ import { Observable } from 'rxjs';
         <nav class="flex flex-col space-y-1">
           <ng-container *ngIf="(currentUser$ | async) as currentUser">
             <!-- Dashboard -->
-            <a
+            <!-- <a
               routerLink="/dashboard"
               [routerLinkActive]="navItemActive"
               class="{{ navItemBase }}"
@@ -37,7 +37,7 @@ import { Observable } from 'rxjs';
             >
               <mat-icon>dashboard</mat-icon>
               <span *ngIf="!isCollapsed">Dashboard</span>
-            </a>
+            </a> -->
 
             <!-- User Management (Admin only) -->
             <a
@@ -114,7 +114,7 @@ import { Observable } from 'rxjs';
             </a>
 
             <!-- Reports (accessible by several roles, including admin) -->
-            <a
+            <!-- <a
               routerLink="/reports"
               [routerLinkActive]="navItemActive"
               class="{{ navItemBase }}"
@@ -122,7 +122,7 @@ import { Observable } from 'rxjs';
             >
               <mat-icon>assessment</mat-icon>
               <span *ngIf="!isCollapsed">Reports</span>
-            </a>
+            </a> -->
           </ng-container>
         </nav>
       </div>

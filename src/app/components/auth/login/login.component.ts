@@ -57,13 +57,26 @@ onSubmit(): void {
 }
 
   private navigateByRole(roleName: string): void {
-    const normalizedRole = roleName.toLowerCase();
+    const normalizedRole = roleName.toLowerCase().replace('role_','');
     
     switch (normalizedRole) {
-      case 'role_admin':
+    
       case 'admin':
         this.router.navigate(['/users']);
         break;
+
+      case 'procurement_officer':
+        this.router.navigate(['/orders'])
+        break;
+
+      case 'inventory_manager':
+        this.router.navigate(['/inventory'])
+        break;
+
+      case 'production_manager':
+        this.router.navigate(['/production'])
+        break;
+
       default: 
         this.router.navigate(['/dashboard']);
         break;

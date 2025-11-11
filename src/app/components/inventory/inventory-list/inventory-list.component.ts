@@ -7,16 +7,13 @@ import { ProductService } from '../../../services/product.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ViewRawMaterialsComponent } from "../view-raw-materials/view-raw-materials.component";
-import { ViewRequestedOrdersComponent } from "../view-requested-orders-component/view-requested-orders-component.component";
-import { ReturnedOrdersComponent } from "../returned-orders/returned-orders.component";
-import { ViewCompletedOrdersComponent } from '../view-completed-orders-component/view-completed-orders-component.component';
-import { InventoryTransactionsComponent } from '../inventory-transactions/inventory-transactions.component';
+
+
 
 @Component({
   selector: 'app-inventory-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, ViewRawMaterialsComponent, ViewRequestedOrdersComponent, 
-    ReturnedOrdersComponent,ViewCompletedOrdersComponent,InventoryTransactionsComponent],
+  imports: [CommonModule, RouterModule, FormsModule, ViewRawMaterialsComponent],
   templateUrl: './inventory-list.component.html'
 })
 export class InventoryListComponent implements OnInit {
@@ -48,6 +45,7 @@ export class InventoryListComponent implements OnInit {
     productDescription: '',
     productUnitPrice: null,
     productQuantity: null,
+    threshold:null,
     categoryId: null,
   };
 
@@ -176,6 +174,7 @@ export class InventoryListComponent implements OnInit {
       productDescription: this.newProduct.productDescription,
       productUnitPrice: this.newProduct.productUnitPrice,
       productQuantity: this.newProduct.productQuantity,
+      threshold:this.newProduct.threshold,
       category: { categoryId: this.newProduct.categoryId },
     };
 
@@ -199,6 +198,7 @@ export class InventoryListComponent implements OnInit {
       productDescription: '',
       productUnitPrice: null,
       productQuantity: null,
+      threshold:null,
       categoryId: null,
     };
   }
@@ -211,6 +211,7 @@ export class InventoryListComponent implements OnInit {
       productDescription: product.productDescription,
       productUnitPrice: product.productUnitPrice,
       productQuantity: product.productQuantity,
+      threshold:product.threshold,
       categoryId: product.category?.categoryId,
     };
     this.isEditModalOpen = true;
@@ -234,6 +235,7 @@ export class InventoryListComponent implements OnInit {
       productDescription: this.selectedProduct.productDescription,
       productUnitPrice: this.selectedProduct.productUnitPrice,
       productQuantity: this.selectedProduct.productQuantity,
+      threshold:this.selectedProduct.threshold,
       category: { categoryId: this.selectedProduct.categoryId },
     };
 
