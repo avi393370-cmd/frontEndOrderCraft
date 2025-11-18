@@ -45,43 +45,34 @@ export class ProductService {
 
   constructor(private http: HttpClient) {}
 
-  private getAuthHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
-    return new HttpHeaders({
-      Authorization: `Bearer ${token}`,
-    });
-  }
+  
 
   // GET all products
   getAllProducts(): Observable<any[]> {
-    const headers = this.getAuthHeaders();
-    return this.http.get<any[]>(`${this.baseUrl}/products`, { headers });
+    
+    return this.http.get<any[]>(`${this.baseUrl}/products`);
   }
 
   // CREATE product
   createProduct(product: any): Observable<any> {
-    const headers = this.getAuthHeaders();
-    return this.http.post<any>(`${this.baseUrl}/products`, product, {
-      headers,
-    });
+  
+    return this.http.post<any>(`${this.baseUrl}/products`, product);
   }
 
   // UPDATE product
   updateProduct(productId: number, product: any): Observable<any> {
-    const headers = this.getAuthHeaders();
+   
     return this.http.put<any>(
       `${this.baseUrl}/products/${productId}`,
-      product,
-      { headers }
+      product
     );
   }
 
   // DELETE product
   deleteProduct(productId: number): Observable<any> {
-    const headers = this.getAuthHeaders();
-    return this.http.delete<any>(`${this.baseUrl}/products/${productId}`, {
-      headers,
-    });
+ 
+    return this.http.delete<any>(`${this.baseUrl}/products/${productId}`
+    );
   }
 
   getAllProductsFiltered(name?: string, categoryId?: string) {
@@ -105,25 +96,17 @@ export class ProductService {
     );
   }
 
-  // product.service.ts
-  // updateDemandedQuantity(productId: number, demandedQuantity: number , user:any) {
-  //   // const headers = this.getAuthHeaders();
-  //   return this.http.patch<any>(
-  //     `${this.baseUrl}/updateDemand/${productId}?demandedQuantity=${demandedQuantity}`,user,
-  //     {}
-  //   );
-  // }
+
 
   updateDemandedQuantity(
     productId: number,
     demandedQuantity: number,
     user: any
   ) {
-    const headers = this.getAuthHeaders();
+  
     return this.http.patch<any>(
       `${this.baseUrl}/product-demands/${productId}?demandedQuantity=${demandedQuantity}&userId=${user.user_id}`,
-      {}, // no request body needed
-      { headers }
+      {}
     );
   }
 
@@ -145,10 +128,8 @@ export class ProductService {
   }
 
   deliverProduct(demandId: number) {
-    const headers = this.getAuthHeaders();
-    return this.http.patch(`${this.baseUrl}/product-demands/deliver/${demandId}`, {
-      headers,
-    });
+  
+    return this.http.patch(`${this.baseUrl}/product-demands/deliver/${demandId}`, {});
   }
 
   addRawMaterial(rawMaterial: any): Observable<any> {

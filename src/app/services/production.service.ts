@@ -4,16 +4,12 @@ import { Observable } from 'rxjs';
 
 export interface ProductionSchedule {
   psId: number;
-  psStartDate: string;
-  psEndDate: string;
-  psDeadline: string;
-  psQuantity: number;
-  psStatus: string;
-  psProductId: {
-    productId: number;
-    productName: string;
-    productUnitPrice: number;
-  };
+  startDate: string;
+  endDate: string;
+  deadline: string;
+  quantity: number;
+  status: string;
+  productName:string;
   completedQuantity?: number;
 }
 
@@ -35,13 +31,13 @@ export interface Product {
 
 export interface DeliveredProduct {
   psId: number;
-  psStartDate: string;
-  psEndDate: string;
-  psQuantity: number;
-  psStatus: string;
+  startDate: string;
+  endDate: string;
+  quantity: number;
+  status: string;
   completedQuantity: number;
   qcBufferHours: number;
-  psProductId: Product;
+  productName: string;
 }
 
 @Injectable({

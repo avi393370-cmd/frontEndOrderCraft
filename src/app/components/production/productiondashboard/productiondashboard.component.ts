@@ -19,7 +19,7 @@ import { ProductService } from '../../../services/product.service';
     DemandedProductsComponent,
     ScheduledProductsComponent,
     DeliveredProductsComponent,
-    ProfileComponent
+   
 ],
   templateUrl: './productiondashboard.component.html',
   styleUrl: './productiondashboard.component.css'
