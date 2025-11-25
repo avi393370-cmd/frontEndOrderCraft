@@ -16,9 +16,9 @@
       <h3 class="text-lg font-semibold text-gray-700 mb-3">Low Stock Alerts</h3>
       <div *ngIf="lowStock.length > 0; else noLowStock" class="bg-white rounded-lg shadow p-4 divide-y divide-gray-100">
         <div *ngFor="let item of lowStock" class="py-2 flex justify-between items-center">
-          <span class="text-gray-700 text-sm">{{ item.name }}</span>
+          <span class="text-gray-700 text-sm">{{ item.productName }}</span>
           <span class="text-sm font-medium text-red-600">
-            {{ item.currentStock }}/{{ item.threshold }}
+            {{ item.productQuantity }}/{{ item.threshold }}
           </span>
         </div>
       </div>
@@ -39,6 +39,7 @@
       <ng-template #noUsers>
         <p class="text-sm text-gray-400">No new user alerts</p>
       </ng-template>
+      
     </section>
 
     <!-- Cancelled Orders -->

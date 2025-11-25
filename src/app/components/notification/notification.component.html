@@ -36,7 +36,7 @@
         <span class="material-icons text-amber-500 text-lg mt-0.5">warning</span>
         <div class="flex-1">
           <p class="text-sm font-medium text-gray-800">Low Stock Alert</p>
-          <p class="text-xs text-gray-600">{{ item.name }} is running low {{ item.currentStock }}</p>
+          <p class="text-xs text-gray-600">{{ item.productName }} is running low , only {{ item.productQuantity }} available</p>
         
         </div>
       </div>
@@ -46,8 +46,8 @@
         <span class="material-icons text-blue-500 text-lg mt-0.5">person_add</span>
         <div class="flex-1">
           <p class="text-sm font-medium text-gray-800">New User Registered</p>
-          <p class="text-xs text-gray-600">{{ user.username }} ({{ user.email }})</p>
-          <p class="text-[11px] text-gray-400 mt-1">{{ user.createdAt | date:'shortTime' }}</p>
+          <p class="text-xs text-gray-600">{{ user?.username }} ({{ user.email }})</p>
+         
         </div>
       </div>
 

@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { User } from '../models/user.model';
 
 
 export interface LowStockItemDto {
@@ -30,24 +31,19 @@ export interface OrderAlertDto {
   providedIn: 'root'
 })
 export class AlertQueryService {
-  private baseUrl = 'http://localhost:7000/api/alerts'
+  private baseUrl = 'http://localhost:7000/api'
 
   constructor(private http: HttpClient) {}
 
-  getLowStock(since?: string): Observable<LowStockItemDto[]> {
-    let params = new HttpParams();
-    if (since) {
-      params = params.set('since', since);
-    }
-    return this.http.get<LowStockItemDto[]>(`${this.baseUrl}/low-stock`, { params });
+  getLowStock(): Observable<LowStockItemDto[]> {
+   
+    return this.http.get<LowStockItemDto[]>(`${this.baseUrl}/products/low-stock`);
   }
 
-  getNewUsers(since?: string): Observable<NewUserAlertDto[]> {
-    let params = new HttpParams();
-    if (since) {
-      params = params.set('since', since);
-    }
-    return this.http.get<NewUserAlertDto[]>(`${this.baseUrl}/new-users`, { params });
+  getNewUsers(): Observable<any> {
+    
+    return this.http.get<any>(`${this.baseUrl}/admin/pending-users`);
+
   }
 
   getCancelledOrders(since?: string): Observable<OrderAlertDto[]> {

@@ -117,10 +117,7 @@ export const routes: Routes = [
          canActivate: [roleGuard], // Additional role protection
         data: { roles: ['production_manager'] }
       },
-      { 
-        path: 'reports', 
-        loadComponent: () => import('./components/reports/reports.component').then(m => m.ReportsComponent) 
-      },
+     
       { 
         path: 'users', 
         loadComponent: () => import('./components/users/user-list/user-list.component').then(m => m.UserListComponent),

@@ -12,8 +12,8 @@ import { Router } from '@angular/router';
   standalone:true
 })
 export class NotificationComponent implements OnInit {
- lowStock: LowStockItemDto[] = [];
-  newUsers: NewUserAlertDto[] = [];
+ lowStock: any = [];
+  newUsers: any = [];
   cancelledOrders: OrderAlertDto[] = [];
   deliveredOrders: OrderAlertDto[] = [];
 
@@ -38,14 +38,26 @@ export class NotificationComponent implements OnInit {
     this.loading = true;
 
     this.alertSvc.getLowStock().subscribe({ next: res => {this.lowStock = res.slice(0, 3)
-      console.log(this.lowStock)
     } });
-    this.alertSvc.getNewUsers().subscribe({ next: res => this.newUsers = res.slice(0, 3) });
-    this.alertSvc.getCancelledOrders().subscribe({ next: res => this.cancelledOrders = res.slice(0, 3) });
-    this.alertSvc.getDeliveredOrders().subscribe({
-      next: res => this.deliveredOrders = res.slice(0, 3),
-      complete: () => this.loading = false
-    });
+    this.alertSvc.getNewUsers().subscribe(
+      {
+        next:(data)=>{
+          this.newUsers=data.slice(0,3)
+          console.log(this.newUsers)
+        },
+        error:(err)=>{
+            console.log("error loading new user data",err)
+        },
+        complete:()=>{
+          this.loading=false;
+        }
+      }
+    )
+    // this.alertSvc.getCancelledOrders().subscribe({ next: res => this.cancelledOrders = res.slice(0, 3) });
+    // this.alertSvc.getDeliveredOrders().subscribe({
+    //   next: res => this.deliveredOrders = res.slice(0, 3),
+    //   complete: () => this.loading = false
+    // });
   }
 
     @HostListener('document:click', ['$event'])
