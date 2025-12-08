@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { User, Role, Address } from '../models/user.model';
 import { HttpClient } from '@angular/common/http';
-
+import { environment } from '../../enviroments/environment';
 @Injectable({
   providedIn: 'root'
 })
@@ -10,11 +10,12 @@ export class UserService {
   private usersSubject = new BehaviorSubject<User[]>([]);
   public users$ = this.usersSubject.asObservable();
 
-  private baseUrl: string = 'http://localhost:7000';
+  private baseUrl: string = environment.apiUrl
+
   http = inject(HttpClient);
 
   getUsers(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.baseUrl}/api/admin/users`);
+    return this.http.get<User[]>(`${this.baseUrl}/admin/users`);
   }
 
   getUser(id: string): Observable<User | undefined> {
@@ -27,36 +28,36 @@ export class UserService {
   }
 
   createUser(userData: User): Observable<User> {
-    return this.http.post<User>(`${this.baseUrl}/api/auth/register`, userData);
+    return this.http.post<User>(`${this.baseUrl}/auth/register`, userData);
   }
 
   updateUser(id: string, userData: Partial<User>): Observable<User> {
-    return this.http.put<User>(`${this.baseUrl}/api/admin/users/${id}`, userData);
+    return this.http.put<User>(`${this.baseUrl}/admin/users/${id}`, userData);
   }
 
   verifyUser(id: string): Observable<any> {
-    return this.http.put(`${this.baseUrl}/api/admin/approve/${id}`, {});
+    return this.http.put(`${this.baseUrl}//admin/approve/${id}`, {});
   }
 
   lockUser(id: string): Observable<any> {
-    return this.http.put(`${this.baseUrl}/api/admin/lock/${id}`, {});
+    return this.http.put(`${this.baseUrl}/admin/lock/${id}`, {});
   }
 
   unlockUser(id: string): Observable<any> {
-    return this.http.put(`${this.baseUrl}/api/admin/unlock/${id}`, {});
+    return this.http.put(`${this.baseUrl}/admin/unlock/${id}`, {});
   }
 
   deleteUser(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/api/admin/user/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/admin/user/${id}`);
   }
 
   // New methods for role management
   updateUserRole(userId: string, role: Role): Observable<User> {
-    return this.http.put<User>(`${this.baseUrl}/api/admin/users/${userId}/role`, role);
+    return this.http.put<User>(`${this.baseUrl}/admin/users/${userId}/role`, role);
   }
 
   getUserRoles(): Observable<Role[]> {
-    return this.http.get<Role[]>(`${this.baseUrl}/api/admin/roles`);
+    return this.http.get<Role[]>(`${this.baseUrl}/admin/roles`);
   }
 
   // Helper methods for user filtering by role
@@ -85,23 +86,23 @@ export class UserService {
 
   // Update user status (activate/deactivate)
   updateUserStatus(userId: string, isActive: boolean): Observable<User> {
-    return this.http.patch<User>(`${this.baseUrl}/api/admin/users/${userId}/status`, { isActive });
+    return this.http.patch<User>(`${this.baseUrl}/admin/users/${userId}/status`, { isActive });
   }
 
   // Update user address
   updateUserAddress(userId: string, address: Address): Observable<User> {
-    return this.http.put<User>(`${this.baseUrl}/api/admin/users/${userId}/address`, address);
+    return this.http.put<User>(`${this.baseUrl}/admin/users/${userId}/address`, address);
   }
 
   // Search users by username or email
   searchUsers(query: string): Observable<User[]> {
-    return this.http.get<User[]>(`${this.baseUrl}/api/admin/users/search?q=${query}`);
+    return this.http.get<User[]>(`${this.baseUrl}/admin/users/search?q=${query}`);
   }
 
   // Get users with pagination
   getUsersWithPagination(page: number, size: number): Observable<{ users: User[], total: number }> {
     return this.http.get<{ users: User[], total: number }>(
-      `${this.baseUrl}/api/admin/users?page=${page}&size=${size}`
+      `${this.baseUrl}/admin/users?page=${page}&size=${size}`
     );
   }
 

@@ -2,6 +2,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../enviroments/environment';
 
 export interface ProductDemand {
   demandId: number;
@@ -39,7 +40,7 @@ export interface RawMaterial {
   providedIn: 'root',
 })
 export class ProductService {
-  private baseUrl = 'http://localhost:7000/api';
+  private baseUrl = environment.apiUrl;
 
   
 
@@ -85,13 +86,13 @@ export class ProductService {
 
   getCategories() {
     return this.http.get<any[]>(
-      'http://localhost:7000/api/product-categories'
+      `${this.baseUrl}/product-categories`
     );
   }
 
   addCategory(category: { categoryName: string }): Observable<any> {
     return this.http.post<any>(
-      `http://localhost:7000/api/product-categories`,
+      `${this.baseUrl}/product-categories`,
       category
     );
   }

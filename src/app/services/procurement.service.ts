@@ -1,12 +1,13 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../enviroments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProcurementService {
-  private BASE_URL = 'http://localhost:7000/api';
+  private BASE_URL = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
@@ -86,7 +87,7 @@ export class ProcurementService {
 
   createPaymentSession(paymentData: any): Observable<any> {
     return this.http.post(
-      'http://localhost:7000/api/payment/create-session',
+      `${this.BASE_URL}/payment/create-session`,
       paymentData
     );
   }

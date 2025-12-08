@@ -2,56 +2,38 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { SupplierResponse,SupplierRequest } from '../models/supplier.model';
-
+import { environment } from '../../enviroments/environment';
 @Injectable({
   providedIn: 'root'
 })
 export class SupplierService {
  
   
-  private baseUrl:string='http://localhost:7000'
+  private baseUrl:string=environment.apiUrl
   
   http=inject(HttpClient)
 
   getSuppliers(): Observable<SupplierResponse[]> {
-    return this.http.get<SupplierResponse[]>(`${this.baseUrl}/api/suppliers`);
+    return this.http.get<SupplierResponse[]>(`${this.baseUrl}/suppliers`);
   }
 
  getSupplierById(id: string):Observable<SupplierResponse> {
-  return this.http.get<SupplierResponse>(`${this.baseUrl}/api/suppliers/${id}`);
+  return this.http.get<SupplierResponse>(`${this.baseUrl}/suppliers/${id}`);
 }
 
 
   createSupplier(supplier: Omit<SupplierRequest, 'id' | 'createdAt' | 'updatedAt'>): Observable<SupplierRequest> {
-    return this.http.post<SupplierRequest>(`${this.baseUrl}/api/suppliers`,supplier)
+    return this.http.post<SupplierRequest>(`${this.baseUrl}/suppliers`,supplier)
   }
 
   updateSupplier(id: string, supplier: Partial<SupplierRequest>): Observable<SupplierRequest> {
-    return this.http.put<SupplierRequest>(`${this.baseUrl}/api/suppliers/${id}`,supplier)
+    return this.http.put<SupplierRequest>(`${this.baseUrl}/suppliers/${id}`,supplier)
   }
 
   deleteSupplier(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/api/suppliers/${id}`)
+    return this.http.delete<void>(`${this.baseUrl}/suppliers/${id}`)
   }
 
-  // getSupplierPerformance(): Observable<SupplierPerformance[]> {
-  //   return new Observable(observer => {
-  //     const suppliers = this.suppliersSubject.value;
-  //     const performance: SupplierPerformance[] = suppliers.map(supplier => ({
-  //       supplierId: supplier.supplierId,
-  //       supplierName: supplier.supplierName,
-  //       totalOrders: Math.floor(Math.random() * 50) + 10,
-  //       onTimeDeliveries: Math.floor(Math.random() * 45) + 8,
-  //       onTimePercentage: Math.floor(Math.random() * 30) + 70,
-  //       totalValue: Math.floor(Math.random() * 100000) + 10000,
-  //       averageOrderValue: Math.floor(Math.random() * 5000) + 1000,
-  //       qualityRating: Math.floor(Math.random() * 2) + 3.5,
-  //       lastOrderDate: new Date(Date.now() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000)
-  //     }));
-  //     observer.next(performance);
-  //     observer.complete();
-  //   });
-  // }
 
 
 

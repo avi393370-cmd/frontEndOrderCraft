@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { User, LoginRequest, RegisterRequest, AuthResponse, JwtPayload, Role } from '../models/user.model';
+import { environment } from '../../enviroments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +14,7 @@ export class AuthService {
   public currentUser$ = this.currentUserSubject.asObservable();
   private sessionTimeout: any;
   private readonly SESSION_TIMEOUT = 15 * 60 * 1000; // 15 minutes
-  private readonly API_URL = 'http://localhost:7000/api';
+  private readonly API_URL = environment.apiUrl
 
   constructor(
     private http: HttpClient,

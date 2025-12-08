@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../enviroments/environment';
 
 // Model interface for inventory transaction
 export interface InventoryTransaction {
@@ -19,7 +20,7 @@ export interface InventoryTransaction {
   providedIn: 'root',
 })
 export class InventoryService {
-  private baseUrl = 'http://localhost:7000/api/orders/inventory';
+  private baseUrl = environment.apiUrl
   constructor(private http: HttpClient) {}
 
 
@@ -27,7 +28,7 @@ export class InventoryService {
 
   deliverOrder(orderId: number, user: any): Observable<any> {
     
-    return this.http.post<any>(`${this.baseUrl}/deliver/${orderId}`, user);
+    return this.http.post<any>(`${this.baseUrl}/orders/inventory/deliver/${orderId}`, user);
   }
 
   getTransactions(filters?: any): Observable<InventoryTransaction[]> {
@@ -43,7 +44,7 @@ export class InventoryService {
     }
 
     return this.http.get<InventoryTransaction[]>(
-      `${this.baseUrl}/getalltransactions`,
+      `${this.baseUrl}/orders/inventory/getalltransactions`,
       { params }
     );
   }
@@ -61,7 +62,7 @@ export class InventoryService {
       });
     }
 
-    return this.http.get(`${this.baseUrl}/export/pdf`, {
+    return this.http.get(`${this.baseUrl}/orders/inventory/export/pdf`, {
       params,
       responseType: 'blob', // important for file
     });
@@ -80,7 +81,7 @@ export class InventoryService {
       });
     }
 
-    return this.http.get(`${this.baseUrl}/export/excel`, {
+    return this.http.get(`${this.baseUrl}/orders/inventory/export/excel`, {
       params,
       responseType: 'blob', // important for file
     });
@@ -93,7 +94,7 @@ export class InventoryService {
   approveReturnOrder(returnOrderId: number): Observable<any> {
 
     return this.http.put<any>(
-      `${this.baseUrl}/approveReturnOrder/${returnOrderId}`,
+      `${this.baseUrl}/orders/inventory/approveReturnOrder/${returnOrderId}`,
       {}
     );
   }
@@ -111,7 +112,7 @@ export class InventoryService {
     }
 
     return this.http.get(
-      `${this.baseUrl.replace('/inventory', '')}/returnorder/filter`,
+      `${this.baseUrl}/orders/returnorder/filter`,
       {
 
         params,

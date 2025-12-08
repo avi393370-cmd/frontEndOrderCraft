@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../enviroments/environment';
 
 export interface ProductionSchedule {
   psId: number;
@@ -44,7 +45,7 @@ export interface DeliveredProduct {
   providedIn: 'root',
 })
 export class ProductionService {
-  private baseUrl = 'http://localhost:7000/api/product-schedule';
+  private baseUrl = environment.apiUrl
 
   private getAuthHeaders(): HttpHeaders {
     const token = localStorage.getItem('token');
@@ -58,14 +59,14 @@ export class ProductionService {
   getScheduledProducts(): Observable<ProductionSchedule[]> {
     const headers = this.getAuthHeaders();
     return this.http.get<ProductionSchedule[]>(
-      `${this.baseUrl}/list`,
+      `${this.baseUrl}/product-schedule/list`,
       { headers }
     );
   }
 
   dispatchProduct(psId: number): Observable<ProductionSchedule> {
     return this.http.post<ProductionSchedule>(
-      `${this.baseUrl}/dispatch/${psId}`,
+      `${this.baseUrl}/product-schedule/dispatch/${psId}`,
       {}
     );
   }
@@ -73,19 +74,19 @@ export class ProductionService {
   getDeliveredProducts(): Observable<DeliveredProduct[]> {
     const headers = this.getAuthHeaders();
     return this.http.get<DeliveredProduct[]>(
-      `${this.baseUrl}/delivered-products`,
+      `${this.baseUrl}/product-schedule/delivered-products`,
       { headers }
     );
   }
 
   exportDeliveredXLS(): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/export-delivered/xls`, {
+    return this.http.get(`${this.baseUrl}/product-schedule/export-delivered/xls`, {
       responseType: 'blob',
     });
   }
 
   exportDeliveredPDF(): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/export-delivered/pdf`, {
+    return this.http.get(`${this.baseUrl}/product-schedule/export-delivered/pdf`, {
       responseType: 'blob',
     });
   }
