@@ -31,7 +31,7 @@ export interface Address {
 
 export interface JwtPayload {
   userId: number;
-  roles: string[]; // JWT still contains roles array, but we'll map it to Role object
+  roles: string[]; 
   sub: string;
   iat: number;
   exp: number;

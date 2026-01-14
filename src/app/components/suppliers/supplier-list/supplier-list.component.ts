@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { SupplierService } from '../../../services/supplier.service';
 import { AuthService } from '../../../services/auth.service';
-import { SupplierResponse,SupplierRequest } from '../../../models/supplier.model';
+import { SupplierResponse } from '../../../models/supplier.model';
 
 @Component({
   selector: 'app-supplier-list',
@@ -16,140 +16,7 @@ import { SupplierResponse,SupplierRequest } from '../../../models/supplier.model
     RouterModule,
     MatIconModule
   ],
-  template: `
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-  <!-- Page header -->
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
-    <div>
-      <h2 class="text-3xl font-semibold text-gray-800">Supplier Management</h2>
-      <p class="text-gray-500">Manage your supplier relationships and contacts</p>
-    </div>
-
-    <ng-container *ngIf="canManageSuppliers(); else readOnlyInfo">
-      <a routerLink="/suppliers/add"
-         class="inline-flex items-center gap-3 h-12 px-5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">
-        <mat-icon>add</mat-icon>
-        <span>Add New Supplier</span>
-      </a>
-    </ng-container>
-    <ng-template #readOnlyInfo>
-      <div class="text-center px-4 py-3 rounded-md bg-gray-50 border border-gray-200">
-        <small class="text-gray-500">Only Procurement Officers can manage suppliers</small>
-      </div>
-    </ng-template>
-  </div>
-
-  <!-- Filters -->
-  <div class="bg-white rounded-xl shadow mb-6 p-6">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-      <!-- Search -->
-      <div class="md:col-span-4">
-        <input [(ngModel)]="searchTerm" (input)="applyFilter()" 
-               type="text" placeholder="Search by name or contact"
-               class="w-full rounded-lg border-gray-300 border-1 focus:ring-blue-500 focus:border-blue-500 py-3 px-4" />
-      </div>
-
-      <!-- Status filter -->
-      <div class="md:col-span-3">
-        <select [(ngModel)]="selectedStatus" (change)="applyFilter()"
-                class="w-full rounded-lg border-gray-300 border-1 focus:ring-blue-500 focus:border-blue-500 py-3 px-4">
-          <option value="">All Status</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-          <option value="blacklisted">Blacklisted</option>
-          <option value="pending_approval">Pending Approval</option>
-        </select>
-      </div>
-
-      <!-- Rating filter -->
-      <div class="md:col-span-3">
-        <select [(ngModel)]="selectedRating" (change)="applyFilter()"
-                class="w-full rounded-lg border-gray-300 border-1 focus:ring-blue-500 focus:border-blue-500 py-3 px-4">
-          <option value="">All Ratings</option>
-          <option value="5">5 Stars</option>
-          <option value="4">4+ Stars</option>
-          <option value="3">3+ Stars</option>
-          <option value="2">2+ Stars</option>
-        </select>
-      </div>
-
-      <!-- Clear button -->
-      <div class="md:col-span-2 flex items-end">
-        <button (click)="clearFilters()" 
-                class="w-full h-12 flex items-center justify-center gap-3 rounded-lg bg-gray-100 hover:bg-gray-200 transition text-gray-600 font-medium">
-          <mat-icon>clear</mat-icon>
-          <span>Clear Filters</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Table -->
-  <div class="bg-white rounded-xl shadow overflow-x-auto">
-    <div class="px-6 py-4 border-b">
-      <h5 class="text-lg font-semibold text-gray-800">Suppliers ({{ filteredSuppliers.length }})</h5>
-    </div>
-    <table class="min-w-full text-sm text-left">
-      <thead class="bg-gray-50">
-        <tr class="text-sm text-gray-600">
-          <th class="px-6 py-3">Supplier Name</th>
-          <th class="px-6 py-3">Contact</th>
-          <th class="px-6 py-3">Location</th>
-         
-          <th class="px-6 py-3">Rating</th>
-         
-          <th class="px-6 py-3">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let supplier of filteredSuppliers" class="border-b hover:bg-gray-50">
-          <td class="px-6 py-3">
-            <strong class="text-gray-800">{{ supplier.supplierName }}</strong>
-            <div class="text-xs text-gray-500">{{ supplier.contactName }}</div>
-          </td>
-          <td class="px-6 py-3">
-            <div class="text-gray-800">{{ supplier.contactEmail }}</div>
-            <div class="text-xs text-gray-500">{{ supplier.phone }}</div>
-          </td>
-          <td class="px-6 py-3">
-            <div>{{ supplier.address.addressCity }}, {{ supplier.address.addressState }}</div>
-            <div class="text-xs text-gray-500">{{ supplier.address.addressCountry }}</div>
-          </td>
-         
-          <td class="px-6 py-3">
-            <div class="flex items-center gap-1">
-              <ng-container *ngFor="let star of getStarArray(supplier.rating)">
-                <mat-icon [ngClass]="star ? 'text-yellow-400' : 'text-gray-300'">
-                  {{ star ? 'star' : 'star_border' }}
-                </mat-icon>
-              </ng-container>
-              <span class="text-xs text-gray-600">({{ supplier.rating }}/5)</span>
-            </div>
-          </td>
-   
-          <td class="px-6 py-3">
-            <div class="flex gap-3">
-              <a *ngIf="canManageSuppliers()" [routerLink]="['/suppliers/edit', supplier.supplierId]"
-                 class="text-blue-600 hover:text-blue-800" title="Edit">
-                <mat-icon>edit</mat-icon>
-              </a>
-        
-              <button *ngIf="canManageSuppliers()" (click)="deleteSupplier(supplier.supplierId)"
-                      class="text-red-600 hover:text-red-800" title="Delete">
-                <mat-icon>delete</mat-icon>
-              </button>
-              <button *ngIf="!canManageSuppliers()" title="View">
-                <mat-icon class="text-gray-600">visibility</mat-icon>
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
-
-  `
+  templateUrl: './supplier-list.component.html'
 })
 export class SupplierListComponent implements OnInit {
   suppliers: SupplierResponse[] = [];
@@ -157,6 +24,11 @@ export class SupplierListComponent implements OnInit {
   searchTerm = '';
   selectedStatus = '';
   selectedRating = '';
+  selectedCountry = '';
+
+  Math = Math;
+  isLoading = false;
+  isDownloading = false;
 
   constructor(
     private supplierService: SupplierService,
@@ -169,14 +41,25 @@ export class SupplierListComponent implements OnInit {
 
   canManageSuppliers(): boolean {
     const currentUser = this.authService.getCurrentUser();
-    return currentUser?.role.roleName.replace("ROLE_","").toLowerCase() === 'procurement_officer' || currentUser?.role.roleName.replace("ROLE_","").toLowerCase() === 'admin';
+    if (!currentUser) return false;
+    
+    const role = currentUser.role.roleName.replace("ROLE_", "").toLowerCase();
+    return role === 'procurement_officer' || role === 'admin';
   }
 
   private loadSuppliers(): void {
-    this.supplierService.getSuppliers().subscribe(suppliers => {
-      this.suppliers = suppliers;
-      this.filteredSuppliers = suppliers;
-      console.log(this.filteredSuppliers)
+    this.isLoading = true;
+    this.supplierService.getSuppliers().subscribe({
+      next: (suppliers) => {
+        this.suppliers = suppliers;
+        this.filteredSuppliers = suppliers;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Failed to load suppliers', err);
+        this.isLoading = false;
+        alert('Failed to load suppliers');
+      }
     });
   }
 
@@ -185,12 +68,16 @@ export class SupplierListComponent implements OnInit {
       const matchesSearch = !this.searchTerm ||
         supplier.supplierName.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         supplier.contactName.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        supplier.contactEmail.toLowerCase().includes(this.searchTerm.toLowerCase());
+        supplier.contactEmail.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        supplier.phone.toLowerCase().includes(this.searchTerm.toLowerCase());
 
-     // const matchesStatus = !this.selectedStatus || supplier.status.toLowerCase() === this.selectedStatus;
-      const matchesRating = !this.selectedRating ||supplier.rating >= parseInt(this.selectedRating, 10);
+      const matchesRating = !this.selectedRating || 
+        supplier.rating >= parseInt(this.selectedRating, 10);
 
-      return matchesSearch  && matchesRating;
+      const matchesCountry = !this.selectedCountry || 
+        supplier.address?.addressCountry === this.selectedCountry;
+
+      return matchesSearch && matchesRating && matchesCountry;
     });
   }
 
@@ -198,30 +85,153 @@ export class SupplierListComponent implements OnInit {
     this.searchTerm = '';
     this.selectedStatus = '';
     this.selectedRating = '';
+    this.selectedCountry = '';
     this.filteredSuppliers = this.suppliers;
   }
 
- 
-
-  deleteSupplier(supplierId:number): void {
-    if (confirm('Are u sure u want to delete ?')) {
-      this.supplierService.deleteSupplier(supplierId).subscribe(() => {
-        this.loadSuppliers();
+  deleteSupplier(supplierId: number): void {
+    if (confirm('Are you sure you want to delete this supplier? This action cannot be undone.')) {
+      this.supplierService.deleteSupplier(supplierId).subscribe({
+        next: () => {
+          this.loadSuppliers();
+          alert('Supplier deleted successfully');
+        },
+        error: (err) => {
+          console.error('Failed to delete supplier', err);
+          alert('Failed to delete supplier');
+        }
       });
     }
   }
 
-  getStatusDisplayName(status: string): string {
-    const map: Record<string, string> = {
-      ACTIVE: 'Active',
-      INACTIVE: 'Inactive',
-      BLACKLISTED: 'Blacklisted',
-      PENDING_APPROVAL: 'Pending Approval'
-    };
-    return map[status] || status;
+  getStarArray(rating: number): boolean[] {
+    return Array.from({ length: 5 }, (_, i) => i < Math.round(rating));
   }
 
-  getStarArray(rating: number): boolean[] {
-    return Array.from({ length: 5 }, (_, i) => i < rating);
+  // Contract management methods
+  downloadContract(supplier: SupplierResponse): void {
+    if (!supplier.contractFile) {
+      alert('No contract available for this supplier');
+      return;
+    }
+
+    this.isDownloading = true;
+    this.supplierService.downloadContract(supplier.supplierId).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `contract_${supplier.supplierName.replace(/\s+/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        this.isDownloading = false;
+      },
+      error: (err) => {
+        console.error('Failed to download contract', err);
+        alert('Failed to download contract');
+        this.isDownloading = false;
+      }
+    });
+  }
+
+  viewContract(supplier: SupplierResponse): void {
+    if (!supplier.contractFile) {
+      alert('No contract available for this supplier');
+      return;
+    }
+
+    this.isDownloading = true;
+    this.supplierService.downloadContract(supplier.supplierId).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        window.open(url, '_blank');
+        this.isDownloading = false;
+      },
+      error: (err) => {
+        console.error('Failed to view contract', err);
+        alert('Failed to view contract');
+        this.isDownloading = false;
+      }
+    });
+  }
+
+  generateContract(supplier: SupplierResponse): void {
+    this.isDownloading = true;
+    this.supplierService.generateContract(supplier.supplierId).subscribe({
+      next: (blob: Blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `generated_contract_${supplier.supplierName.replace(/\s+/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        this.isDownloading = false;
+      },
+      error: (err) => {
+        console.error('Failed to generate contract', err);
+        alert('Failed to generate contract');
+        this.isDownloading = false;
+      }
+    });
+  }
+
+  // Stats calculation methods
+  getAverageRating(): number {
+    if (this.suppliers.length === 0) return 0;
+    const total = this.suppliers.reduce((sum, supplier) => sum + supplier.rating, 0);
+    return Math.round((total / this.suppliers.length) * 10) / 10;
+  }
+
+  getSuppliersWithContracts(): number {
+    return this.suppliers.filter(s => s.contractFile).length;
+  }
+
+  getActiveSuppliersCount(): number {
+    return this.suppliers.length;
+  }
+
+  getContractFileName(supplier: SupplierResponse): string {
+    if (!supplier.contractFile) return '';
+    const parts = supplier.contractFile.split(/[\\/]/);
+    return parts[parts.length - 1] || 'contract.pdf';
+  }
+
+  shortenText(text: string, length: number = 20): string {
+    if (!text) return '';
+    if (text.length <= length) return text;
+    return text.substring(0, length) + '...';
+  }
+
+  exportToCSV(): void {
+    const headers = ['Supplier ID', 'Supplier Name', 'Contact Name', 'Email', 'Phone', 'City', 'State', 'Country', 'Rating', 'Contract File'];
+    const csvContent = [
+      headers.join(','),
+      ...this.filteredSuppliers.map(s => [
+        s.supplierId,
+        `"${s.supplierName}"`,
+        `"${s.contactName}"`,
+        `"${s.contactEmail}"`,
+        `"${s.phone}"`,
+        `"${s.address?.addressCity || ''}"`,
+        `"${s.address?.addressState || ''}"`,
+        `"${s.address?.addressCountry || ''}"`,
+        s.rating,
+        `"${s.contractFile || 'No contract'}"`
+      ].join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `suppliers_${new Date().toISOString().split('T')[0]}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
   }
 }

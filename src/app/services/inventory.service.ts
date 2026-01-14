@@ -88,7 +88,7 @@ export class InventoryService {
   }
 
   getAllReturnOrders() {
-    return this.http.get(`${this.baseUrl}/getallreturnedorders`);
+    return this.http.get(`${this.baseUrl}/orders/inventory/getallreturnedorders`);
   }
 
   approveReturnOrder(returnOrderId: number): Observable<any> {

@@ -29,12 +29,12 @@ export const routes: Routes = [
       { 
         path: 'dashboard', 
         loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent),
-        // No roleGuard - accessible to all authenticated users
+     
     
       },
        { 
-    path: 'access-denied', 
-    loadComponent: () => import('./components/access-denied/access-denied.component').then(m => m.AccessDeniedComponent) 
+       path: 'access-denied', 
+       loadComponent: () => import('./components/access-denied/access-denied.component').then(m => m.AccessDeniedComponent) 
       },
       {
         path: 'notifications',
@@ -48,7 +48,7 @@ export const routes: Routes = [
         { 
         path: 'inventory', 
         loadComponent: () => import('./components/inventory/inventory-list/inventory-list.component').then(m => m.InventoryListComponent), 
-               canActivate: [roleGuard], // Additional role protection
+               canActivate: [roleGuard], 
         data: { roles: ['inventory_manager'] }
 
       },
@@ -56,26 +56,26 @@ export const routes: Routes = [
         path: 'inventory-actions', 
         loadComponent: () => import('./components/inventory/inventory-actions/inventory-actions.component').then(m => m.InventoryActionsComponent) 
         , 
-               canActivate: [roleGuard], // Additional role protection
+               canActivate: [roleGuard], 
         data: { roles: ['inventory_manager'] }
       },
       { 
         path: 'inventory-transactions', 
         loadComponent: () => import('./components/inventory/inventory-transactions/inventory-transactions.component').then(m => m.InventoryTransactionsComponent) 
         , 
-               canActivate: [roleGuard], // Additional role protection
+               canActivate: [roleGuard], 
         data: { roles: ['inventory_manager'] }
       },
       { 
         path: 'orders', 
         loadComponent: () => import('./components/orders/order-list/order-list.component').then(m => m.OrderListComponent) ,
-           canActivate: [roleGuard], // Additional role protection
+           canActivate: [roleGuard], 
         data: { roles: ['procurement_officer'] }
       },
       { 
         path: 'orders/add', 
         loadComponent: () => import('./components/orders/order-form/order-form.component').then(m => m.OrderFormComponent), 
-           canActivate: [roleGuard], // Additional role protection
+           canActivate: [roleGuard], 
         data: { roles: ['procurement_officer'] }
       },
       { 
@@ -90,50 +90,50 @@ export const routes: Routes = [
       { 
         path: 'suppliers', 
         loadComponent: () => import('./components/suppliers/supplier-list/supplier-list.component').then(m => m.SupplierListComponent),
-           canActivate: [roleGuard], // Additional role protection
+           canActivate: [roleGuard], 
         data: { roles: ['procurement_officer'] } 
       },
       { 
         path: 'suppliers/add', 
         loadComponent: () => import('./components/suppliers/supplier-form/supplier-form.component').then(m => m.SupplierFormComponent),
-        canActivate: [roleGuard], // Additional role protection
+        canActivate: [roleGuard], 
         data: { roles: ['procurement_officer'] }
       },
       { 
         path: 'suppliers/edit/:id', 
         loadComponent: () => import('./components/suppliers/supplier-form/supplier-form.component').then(m => m.SupplierFormComponent),
-        canActivate: [roleGuard], // Additional role protection
+        canActivate: [roleGuard], 
         data: { roles: ['procurement_officer'] }
       },
       { 
         path: 'schedule-products', 
         loadComponent: () => import('./components/production/scheduled-products/scheduled-products.component').then(m => m.ScheduledProductsComponent) ,
-         canActivate: [roleGuard], // Additional role protection
+         canActivate: [roleGuard], 
         data: { roles: ['production_manager'] }
       },
       { 
         path: 'production', 
         loadComponent: () => import('./components/production/productiondashboard/productiondashboard.component').then(m => m.ProductiondashboardComponent) ,
-         canActivate: [roleGuard], // Additional role protection
+         canActivate: [roleGuard], 
         data: { roles: ['production_manager'] }
       },
      
       { 
         path: 'users', 
         loadComponent: () => import('./components/users/user-list/user-list.component').then(m => m.UserListComponent),
-        canActivate: [roleGuard], // Additional role protection
+        canActivate: [roleGuard], 
         data: { roles: ['admin'] }
       },
       { 
         path: 'users/add', 
         loadComponent: () => import('./components/users/user-form/user-form.component').then(m => m.UserFormComponent),
-        canActivate: [roleGuard], // Additional role protection
+        canActivate: [roleGuard], 
         data: { roles: ['admin'] }
       },
       { 
         path: 'users/edit/:id', 
         loadComponent: () => import('./components/users/user-form/user-form.component').then(m => m.UserFormComponent),
-        canActivate: [roleGuard], // Additional role protection
+        canActivate: [roleGuard], 
         data: { roles: ['admin'] }
       }
     ]

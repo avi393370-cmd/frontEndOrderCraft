@@ -36,7 +36,7 @@ export class UserService {
   }
 
   verifyUser(id: string): Observable<any> {
-    return this.http.put(`${this.baseUrl}//admin/approve/${id}`, {});
+    return this.http.put(`${this.baseUrl}/admin/approve/${id}`, {});
   }
 
   lockUser(id: string): Observable<any> {
